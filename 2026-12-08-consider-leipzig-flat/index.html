@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renting vs buying in Leipzig · consider</title>
+<style>
+:root{
+  --bg:#f3efe7; --paper:#fffdf8; --ink:#1f2633; --muted:#6b7280; --line:#e3ddd0;
+  --accent:#d9480f; --accent-soft:#fff0e6;
+  --sel:#2f62c9; --sel-soft:#e7eefc;
+  --ok:#2b8a3e; --ok-soft:#e6f4ea; --bad:#c92a2a; --bad-soft:#fdecec;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:70px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;margin:0 0 .4em}
+a{color:var(--sel)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(31,38,51,.97);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar .brand{font-weight:700;font-size:14px;margin-right:auto}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap}
+.topbar nav a{color:#fff;text-decoration:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid rgba(255,255,255,.35)}
+.topbar nav a.done{background:#fff;color:var(--ink)}
+.topbar button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:3px 10px;font-size:13px;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px}
+.hero{background:var(--ink);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:18px}
+.hero p{margin:.3em 0;color:#dde3ee}
+.hero .goal{background:rgba(255,255,255,.08);border-left:3px solid var(--accent);padding:8px 12px;border-radius:8px;margin-top:12px;color:#fff}
+section,.card{scroll-margin-top:70px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 16px;margin:16px 0}
+.tasklabel{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.instr{color:#374151;margin:.2em 0 .6em}
+.small{font-size:14px;color:var(--muted)}
+.hidden{display:none!important}
+button.btn{font:inherit;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;margin:6px 6px 0 0}
+button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+button.btn:disabled{opacity:.45;cursor:default}
+.counter{font-weight:700;margin-left:6px}
+/* reddit thread */
+.sub{font-size:13px;color:var(--muted);margin-bottom:4px}
+.post{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.post .meta{font-size:13px;color:var(--muted);margin-bottom:4px}
+.post .meta b{color:var(--ink)}
+.post h3{font-size:20px}
+.post .votes{font-size:13px;color:var(--muted);margin-top:6px}
+.reply{margin-left:18px;border-left:2px solid var(--line);padding-left:10px}
+.prow{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.prow .nlist{order:-1}
+@media(min-width:820px){
+  .prow.noticing{grid-template-columns:1fr 270px;align-items:start}
+  .prow.noticing .nlist{position:sticky;top:64px;order:2}
+}
+.ch{border-radius:4px;cursor:default}
+.noticing .ch,.noticing .ptext{cursor:pointer}
+.ch.found{background:var(--sel-soft);box-shadow:inset 0 -2px 0 var(--sel)}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--sel);color:#fff;font-size:11px;font-weight:700;margin-left:3px;vertical-align:2px;padding:0 4px}
+.nlist{background:#fff;border:1px dashed var(--sel);border-radius:12px;padding:10px 12px}
+.nlist h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between}
+.nitem{display:block;width:100%;text-align:left;font:inherit;font-size:15px;background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:5px 0;cursor:pointer;color:var(--ink)}
+.nitem.active{border-color:var(--sel);background:var(--sel-soft)}
+.nitem .arrow{color:var(--sel);font-weight:700;font-size:13px;margin-left:4px}
+.nitem.got{cursor:default;border-style:solid}
+.nitem.got .tick{color:var(--sel);font-weight:700}
+.nitem .mean{display:block;font-size:13px;color:var(--muted)}
+.nfeed{font-size:14px;min-height:1.3em;color:var(--sel);margin-top:4px}
+.lookbar{position:fixed;left:0;right:0;bottom:0;background:var(--sel);color:#fff;padding:10px 14px;font-size:15px;z-index:30}
+@media(min-width:820px){.lookbar{display:none!important}}
+/* choices */
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.choice{font:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.choice.picked{border-color:var(--sel);background:var(--sel-soft)}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice:disabled{cursor:default;color:var(--ink)}
+textarea,input[type=text]{width:100%;font:inherit;border:1px solid #cfc8b8;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--sel);outline-offset:1px}
+select{font:inherit;font-size:15px;border:1px solid #cfc8b8;border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink);max-width:100%}
+select.right{border-color:var(--ok);background:var(--ok-soft)}
+select.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{font-size:14px;margin:4px 0 0;color:#374151}
+.fb.okc{color:var(--ok)} .fb.badc{color:var(--bad)}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.compare{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.compare div{margin:3px 0}
+/* tiles */
+.prompt{font-weight:600}
+.slot{min-height:46px;border:1px dashed #b9b2a2;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;background:#fff}
+.slot.right{border:1px solid var(--ok);background:var(--ok-soft)}
+.slot.wrong{border:1px solid var(--bad);background:var(--bad-soft)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tile{font:inherit;font-size:15px;background:#fff;border:1px solid #cfc8b8;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.slot .tile{background:var(--sel-soft);border-color:var(--sel)}
+.tile.used{visibility:hidden}
+/* chat */
+.chat{background:#e9eef5;border-radius:14px;padding:12px;max-width:560px}
+.chathead{font-weight:700;font-size:14px;margin-bottom:8px}
+.msg{max-width:85%;padding:7px 11px;border-radius:14px;margin:6px 0;font-size:15px;line-height:1.4}
+.msg.them{background:#fff;border-bottom-left-radius:4px}
+.msg.me{background:#d8e6ff;margin-left:auto;border-bottom-right-radius:4px}
+.chatopts .choice{display:block;width:100%;margin:6px 0}
+/* write */
+.hint{background:var(--sel-soft);color:#1e3a78;border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
+.model{background:#fbf6ea;border:1px solid #eadfc6;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.starter{font-weight:600;margin:12px 0 4px}
+.timer{font:700 32px/1 ui-monospace,Menlo,monospace;margin:8px 0}
+.gloss{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.gloss .panel{background:var(--paper);width:100%;max-width:620px;max-height:80vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.gloss li{margin:6px 0}
+.score{font-size:28px;font-weight:700;font-family:Georgia,serif}
+.extra{border-left:4px solid var(--accent)}
+pre.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:320px;overflow:auto}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,98,201,.5)}100%{box-shadow:0 0 0 12px rgba(47,98,201,0)}}
+.pulse{animation:pulse 1.2s ease-out 3}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">consider · Leipzig</div>
+  <nav id="nav">
+    <a href="#s1" data-n="1">1</a><a href="#t2card" data-n="2">2</a><a href="#s3" data-n="3">3</a><a href="#s4" data-n="4">4</a>
+    <a href="#s5" data-n="5">5</a><a href="#s6" data-n="6">6</a><a href="#s7" data-n="7">7</a><a href="#s8" data-n="8">8</a>
+  </nav>
+  <button id="glossBtn" type="button">Glossary</button>
+</div>
+
+<div class="wrap">
+
+<div class="hero">
+  <h1>Renting vs buying: what should we consider?</h1>
+  <p>Homework after our lesson on 8 December · for Vasily</p>
+  <div class="goal">By the end you can use all 9 expressions with <b>consider</b> accurately: the right meaning, the right words around them, and none of the typical mistakes. The big one: <b>We're considering buying…</b></div>
+</div>
+
+<!-- TASK 1 + 2 : THREAD -->
+<section id="s1">
+  <div class="card" id="t1card">
+    <span class="tasklabel">Task 1</span>
+    <h2>Read the thread</h2>
+    <p class="instr">You posted a question on Reddit. Read your post and the replies. <b>Is anything different from what really happened to you?</b></p>
+    <p class="small" id="t1summary"></p>
+  </div>
+  <div class="card hidden" id="t2card">
+    <span class="tasklabel">Task 2</span>
+    <h2>Find the expressions</h2>
+    <p class="instr">Next to each post there is a list of Russian phrases. Tap a phrase in the list, then tap the English expression in the text. <span class="counter" id="t2count">0/9</span></p>
+  </div>
+
+  <div class="sub">r/leipzig · Housing</div>
+
+  <div class="prow" data-post="p1">
+    <div class="post">
+      <div class="meta"><b>u/vasya_in_leipzig</b> · 9h</div>
+      <h3>Renting vs buying in Leipzig: what should we consider?</h3>
+      <div class="ptext">Hi all! We're a family of three: me, my wife and our daughter, who goes to kindergarten here. We rent a flat, and heating and energy cost us about €400 a month. So <span class="ch" data-k="a">we're considering buying a flat</span>. We have a few ideas: buy a friend's flat, buy a small flat and rent it out, or buy something in a cheaper neighbourhood. But we'd like to stay in our area because of the kindergarten and, later, school. Before we decide, we want to <span class="ch" data-k="b">consider all the options</span>. <span class="ch" data-k="c">The main thing to consider is</span> the money, of course, but the rules and taxes here are really unclear to me. Any advice?</div>
+      <div class="votes">▲ 41 · 4 comments</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow" data-post="p2">
+    <div class="post reply">
+      <div class="meta"><b>u/SaxonyFlats</b> · 8h</div>
+      <div class="ptext">Landlord here, I have three flats in Leipzig. <span class="ch" data-k="d">Have you considered asking</span> someone who owns property here? Every case is different. And please <span class="ch" data-k="e">consider the taxes</span>: people always forget about the purchase tax and the notary.</div>
+      <div class="votes">▲ 23</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow">
+    <div class="post reply" style="margin-left:36px">
+      <div class="meta"><b>u/vasya_in_leipzig</b> · 7h</div>
+      <div>Thanks! Actually, a friend of a friend owns flats here and in other towns in Saxony. We're going to call him and discuss it.</div>
+    </div>
+  </div>
+
+  <div class="prow" data-post="p3">
+    <div class="post reply">
+      <div class="meta"><b>u/anna_moved_twice</b> · 6h</div>
+      <div class="ptext">We bought a flat in a cheaper area two years ago. Big mistake: we <span class="ch" data-k="f">didn't consider the effect on our kids</span>. New school, no friends nearby. Now <span class="ch" data-k="g">I'm considering moving back</span> to our old neighbourhood.</div>
+      <div class="votes">▲ 17</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow" data-post="p4">
+    <div class="post reply">
+      <div class="meta"><b>u/not_blockbuster</b> · 5h</div>
+      <div class="ptext">Remember Blockbuster? Don't forget <span class="ch" data-k="h">the risk of doing nothing</span>: rents go up every year. But <span class="ch" data-k="i">have you considered renting for a couple more years</span> and saving? No rush. Sleep on it 🙂</div>
+      <div class="votes">▲ 12</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div id="myUpdateSlot"></div>
+
+  <div class="card" id="t1answer">
+    <p><b>Is anything different from what really happened to you?</b></p>
+    <div class="choices" id="t1choices">
+      <button class="choice" type="button" data-v="No, it's all true">No, it's all true</button>
+      <button class="choice" type="button" data-v="Yes, some details are different">Yes, some details are different</button>
+    </div>
+    <div id="t1diffWrap" class="hidden">
+      <p class="small">What's different? (optional)</p>
+      <textarea id="t1diff" rows="2" placeholder="For example: we pay less for heating…"></textarea>
+    </div>
+    <button class="btn" type="button" id="t1done" disabled>Done, go to Task 2</button>
+  </div>
+  <div class="nfeed" id="t2done"></div>
+</section>
+
+<!-- TASK 3 -->
+<section id="s3" class="card">
+  <span class="tasklabel">Task 3</span>
+  <h2>How does it work?</h2>
+  <p class="instr">Look at the three sentences. Then choose the right ending for each rule and press Check.</p>
+  <div class="compare">
+    <div>A. We're <b>thinking about buying</b> a flat.</div>
+    <div>B. We're <b>considering buying</b> a flat.</div>
+    <div>C. <b>Have you considered renting</b> for a couple more years?</div>
+  </div>
+  <div id="t3qs"></div>
+  <button class="btn" type="button" id="t3check">Check my answers</button>
+  <button class="btn ghost" type="button" id="t3show">Show answers</button>
+  <span class="counter" id="t3count"></span>
+</section>
+
+<!-- TASK 4 -->
+<section id="s4" class="card">
+  <span class="tasklabel">Task 4</span>
+  <h2>Which line sounds wrong?</h2>
+  <p class="instr">In each group, two lines are fine and one has a mistake. Tap the wrong one. You have one try for each group: once you tap, you can't change your answer.</p>
+  <div id="t4qs"></div>
+  <span class="counter" id="t4count"></span>
+</section>
+
+<!-- TASK 5 -->
+<section id="s5" class="card">
+  <span class="tasklabel">Task 5</span>
+  <h2>Say it with <i>consider</i></h2>
+  <p class="instr">Rebuild each sentence with <b>consider</b>. Tap the pieces in the right order. One piece in each set is extra: don't use it. Tap a piece in your sentence to take it back.</p>
+  <div id="t5qs"></div>
+  <button class="btn" type="button" id="t5check">Check my answers</button>
+  <button class="btn ghost" type="button" id="t5show">Show answers</button>
+  <span class="counter" id="t5count"></span>
+</section>
+
+<!-- TASK 6 -->
+<section id="s6" class="card">
+  <span class="tasklabel">Task 6</span>
+  <h2>Mistakes and advice</h2>
+  <p class="instr"><b>Part A.</b> Remember the stories from the lesson? Choose what each one didn't consider. Each option fits one gap.</p>
+  <div id="t6a"></div>
+  <button class="btn" type="button" id="t6check">Check my answers</button>
+  <button class="btn ghost" type="button" id="t6show">Show answers</button>
+  <span class="counter" id="t6acount"></span>
+
+  <div id="t6bwrap" class="hidden">
+    <p class="instr" style="margin-top:18px"><b>Part B.</b> Your friend Misha from Leipzig writes to you. Choose the reply that fits his message.</p>
+    <div class="chat">
+      <div class="chathead">Misha 🚲</div>
+      <div id="chatlog"></div>
+      <div class="chatopts" id="chatopts"></div>
+      <p class="fb" id="chatfb"></p>
+    </div>
+  </div>
+</section>
+
+<!-- TASK 7 -->
+<section id="s7" class="card">
+  <span class="tasklabel">Task 7</span>
+  <h2>Make it yours</h2>
+  <p class="instr">Finish the sentences about your real life. Write 1–2 sentences for each. Then press the button to see a model.</p>
+  <div class="starter">1. Something you're thinking about doing this year</div>
+  <textarea id="m1" rows="2">This year I'm considering </textarea><div class="hint hidden" data-for="m1"></div>
+  <div class="starter">2. Something your family is thinking about</div>
+  <textarea id="m2" rows="2">We're also considering </textarea><div class="hint hidden" data-for="m2"></div>
+  <div class="starter">3. Misha writes: "I'm so tired after work, I have no energy for anything 😴". Give him advice.</div>
+  <textarea id="m3" rows="2">Have you considered </textarea><div class="hint hidden" data-for="m3"></div>
+  <div class="starter">4. Think of your gravel bike from Decathlon. What was the most important thing?</div>
+  <textarea id="m4" rows="2">When I chose my bike, the main thing I considered was </textarea><div class="hint hidden" data-for="m4"></div>
+  <button class="btn" type="button" id="t7done">Save and see a model</button>
+  <div class="model hidden" id="t7model">
+    <b>Model answers</b><br>
+    1. This year I'm considering taking driving lessons, but I'm not sure I have time.<br>
+    2. We're also considering buying a small flat and renting it out.<br>
+    3. Have you considered going to bed earlier? Or cycling to work, not taking the tram?<br>
+    4. When I chose my bike, the main thing I considered was the price. I also considered how I'd use it: in town, with bags.
+  </div>
+</section>
+
+<!-- TASK 8 -->
+<section id="s8" class="card">
+  <span class="tasklabel">Task 8</span>
+  <h2>Post an update</h2>
+  <p class="instr">It's a few days later. Write an update to your Reddit post (60–100 words). What are you considering now? What do you still need to consider? What did the comments help you see? Look back at the thread if you need words.</p>
+  <textarea id="upd" rows="6">Update: </textarea>
+  <div class="hint hidden" data-for="upd"></div>
+  <p class="small"><span id="wc">1</span> words</p>
+  <button class="btn" type="button" id="t8post">Post my update</button>
+  <p class="fb" id="t8fb"></p>
+
+  <div id="voiceWrap" class="hidden">
+    <h3 style="margin-top:18px">Voice message</h3>
+    <p class="instr">Send me a voice message in Telegram: tell the story of your flat question (what you're considering, the options, what you need to consider). Do it twice. The second time, try to be faster. Use the timer.</p>
+    <div class="timer" id="timer">0:00</div>
+    <button class="btn" type="button" id="tStart">Start round 1</button>
+    <button class="btn ghost" type="button" id="tStop" disabled>Stop</button>
+    <p class="small" id="tLog"></p>
+  </div>
+</section>
+
+<div class="card extra">
+  <span class="tasklabel" style="background:var(--ink)">Extra</span>
+  <h2>Reading (optional)</h2>
+  <p class="instr">Here's the thread I promised about the "rooftop Koreans" and the 1992 riots in Los Angeles. Read the top answer if you're interested in the topic, and write down 3–5 phrases you'd like to use.</p>
+  <p><a href="https://www.reddit.com/r/AskHistorians/comments/2ncnpt/why_were_koreanamericans_targeted_during_the_1992/" target="_blank" rel="noopener">r/AskHistorians: Why were Korean-Americans targeted during the 1992 LA riots?</a></p>
+</div>
+
+<!-- FINISH -->
+<section id="finish" class="card">
+  <span class="tasklabel" style="background:var(--ink)">Finish</span>
+  <h2>Send it to your teacher</h2>
+  <p class="score" id="finalScore">—</p>
+  <div id="missedWrap"></div>
+  <p class="small">Your name</p>
+  <input type="text" id="sname" value="Vasily Belov">
+  <p class="small" style="margin-top:10px">Your answers are saved automatically. If you like, also copy this message and paste it into Telegram:</p>
+  <pre class="msgbox" id="msgbox"></pre>
+  <button class="btn" type="button" id="copyBtn">Copy</button>
+  <span class="small" id="copied"></span>
+</section>
+
+</div>
+
+<div class="lookbar hidden" id="lookbar"></div>
+
+<div class="gloss hidden" id="gloss">
+  <div class="panel">
+    <h3>Glossary</h3>
+    <ul id="glossList"></ul>
+    <button class="btn" type="button" id="glossClose">Close</button>
+  </div>
+</div>
+
+<script>
+/* ---------- settings ---------- */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK = '2026-12-08-consider-leipzig-flat';
+const LESSON_DATE = '2026-12-08';
+const ATTEMPT = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ---------- scoring ---------- */
+const score = {right:0, total:0};
+const missed = new Set();
+function scoreItem(ok, label){ score.total++; if(ok) score.right++; else if(label) missed.add(label); updateFinish(); }
+
+/* ---------- results sheet (queued) ---------- */
+let sendQueue = Promise.resolve();
+const taskTexts = {};
+function postOnce(body){
+  return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+}
+function sendTask(task, text){
+  taskTexts[task] = text;
+  const payload = JSON.stringify({attempt:ATTEMPT, student:($('#sname')&&$('#sname').value)||'Vasily Belov',
+    homework:HOMEWORK, lessonDate:LESSON_DATE, task:task, text:text,
+    total: score.right + '/' + score.total, missed: Array.from(missed).join('; ')});
+  sendQueue = sendQueue.then(()=>postOnce(payload).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>postOnce(payload)).catch(()=>{})));
+  markNav(task);
+  updateFinish();
+}
+function markNav(n){ const a = document.querySelector('#nav a[data-n="'+n+'"]'); if(a) a.classList.add('done'); }
+
+/* ---------- glossary ---------- */
+const GLOSS = [
+  ["We're considering buying a flat.","we're thinking about it, we haven't decided yet"],
+  ["consider all the options","think about every possible choice"],
+  ["The main thing to consider is…","the most important thing to think about"],
+  ["Have you considered asking…?","a polite way to give advice"],
+  ["consider the taxes / the cost","think about it before you decide"],
+  ["didn't consider the effect on [the kids]","didn't think how it would change their life"],
+  ["I'm considering moving back.","I'm thinking about doing it"],
+  ["the risk of doing nothing","what can go wrong if you don't act"],
+  ["Have you considered renting…?","advice: maybe rent is a good idea"]
+];
+$('#glossList').innerHTML = GLOSS.map(g=>'<li><b>'+g[0]+'</b> – '+g[1]+'</li>').join('');
+$('#glossBtn').onclick = ()=>$('#gloss').classList.remove('hidden');
+$('#glossClose').onclick = ()=>$('#gloss').classList.add('hidden');
+$('#gloss').onclick = e=>{ if(e.target.id==='gloss') $('#gloss').classList.add('hidden'); };
+
+/* ---------- TASK 1 ---------- */
+let t1choice = '';
+$$('#t1choices .choice').forEach(b=>b.onclick=()=>{
+  $$('#t1choices .choice').forEach(x=>x.classList.remove('picked'));
+  b.classList.add('picked'); t1choice = b.dataset.v;
+  $('#t1diffWrap').classList.toggle('hidden', !t1choice.startsWith('Yes'));
+  $('#t1done').disabled = false;
+});
+$('#t1done').onclick = ()=>{
+  const diff = $('#t1diff').value.trim();
+  const text = t1choice + (diff ? ' — ' + diff : '');
+  sendTask(1, text);
+  $('#t1answer').classList.add('hidden');
+  $('#t1summary').textContent = 'Your answer: ' + text;
+  startNotice();
+};
+
+/* ---------- TASK 2 : notice ---------- */
+const NOTICE = {
+  p1:[{k:'a',ru:'мы подумываем купить квартиру',mean:'thinking about it, not decided yet'},
+      {k:'b',ru:'рассмотреть все варианты',mean:'think about every possible choice'},
+      {k:'c',ru:'главное, что нужно учесть, — это…',mean:'the most important thing to think about'}],
+  p2:[{k:'d',ru:'Вы не думали о том, чтобы спросить…?',mean:'polite advice'},
+      {k:'e',ru:'учесть налоги',mean:'think about the taxes before you decide'}],
+  p3:[{k:'f',ru:'не учли, как это скажется на детях',mean:"didn't think how it would change their life"},
+      {k:'g',ru:'я подумываю переехать обратно',mean:"thinking about it, not decided yet"}],
+  p4:[{k:'h',ru:'риск ничего не делать',mean:"what can go wrong if you don't act"},
+      {k:'i',ru:'Вы не думали ещё пару лет поснимать?',mean:'polite advice'}]
+};
+const ALLN = Object.values(NOTICE).flat();
+let activeN = null, foundN = 0, wrongN = new Set(), badgeNo = 0;
+const isPhone = ()=>window.matchMedia('(max-width:819px)').matches;
+
+function renderList(post){
+  const row = document.querySelector('.prow[data-post="'+post+'"]');
+  const list = row.querySelector('.nlist');
+  const items = NOTICE[post];
+  const got = items.filter(i=>i.got).length;
+  list.innerHTML = '<h4><span>Find in this post</span><span>'+got+'/'+items.length+'</span></h4>' +
+    items.map(i=>{
+      if(i.got) return '<div class="nitem got"><span class="tick">✓</span> '+i.ru+'<span class="mean">'+i.mean+'</span></div>';
+      const act = activeN===i ? ' active' : '';
+      const arr = activeN===i ? '<span class="arrow">'+(isPhone()?'↓ find it':'← find it')+'</span>' : '';
+      return '<button type="button" class="nitem'+act+'" data-k="'+i.k+'">'+i.ru+arr+'</button>';
+    }).join('') + '<div class="nfeed"></div>';
+  list.querySelectorAll('button.nitem').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); setActive(ALLN.find(x=>x.k===b.dataset.k)); });
+}
+function postOf(item){ return Object.keys(NOTICE).find(p=>NOTICE[p].includes(item)); }
+function setActive(item){
+  activeN = item;
+  Object.keys(NOTICE).forEach(renderList);
+  const lb = $('#lookbar');
+  if(item){ lb.textContent = 'Looking for: ' + item.ru; lb.classList.remove('hidden'); } else lb.classList.add('hidden');
+}
+function feedback(post, msg){ const f = document.querySelector('.prow[data-post="'+post+'"] .nlist .nfeed'); if(f) f.textContent = msg; }
+
+function startNotice(){
+  $('#t2card').classList.remove('hidden');
+  $$('.prow[data-post]').forEach(r=>{ r.classList.add('noticing'); r.querySelector('.nlist').classList.remove('hidden'); });
+  setActive(NOTICE.p1[0]);
+  setTimeout(()=>{
+    $('#t2card').scrollIntoView({behavior:'smooth',block:'start'});
+    const first = document.querySelector('.nitem.active'); if(first) first.classList.add('pulse');
+  },50);
+  $$('.prow[data-post] .ptext').forEach(pt=>{
+    pt.addEventListener('click', e=>{
+      if(!activeN) return;
+      const post = pt.closest('.prow').dataset.post;
+      const span = e.target.closest('.ch');
+      if(span && span.dataset.k===activeN.k){
+        const it = activeN; it.got = true; foundN++;
+        span.classList.add('found');
+        span.insertAdjacentHTML('beforeend','<span class="badge">'+(++badgeNo)+'</span>');
+        scoreItem(!wrongN.has(it.k), it.ru);
+        $('#t2count').textContent = foundN + '/9';
+        const next = ALLN.find(x=>!x.got);
+        setActive(next||null);
+        if(!next) finishNotice();
+        return;
+      }
+      if(span && span.classList.contains('found')) return;
+      wrongN.add(activeN.k);
+      if(span){
+        const other = ALLN.find(x=>x.k===span.dataset.k);
+        feedback(post, "Not this one: that's '" + other.ru + "'. Try again.");
+      } else {
+        feedback(post, "Not quite. Look for the words that mean '" + activeN.ru + "'.");
+      }
+    });
+  });
+}
+function finishNotice(){
+  $('#t2done').textContent = 'Task 2 done: you found all 9 expressions. Go on to Task 3 ↓';
+  const firstTry = ALLN.filter(i=>!wrongN.has(i.k)).length;
+  sendTask(2, 'Found 9/9, first try: ' + firstTry + '/9' + (wrongN.size ? '; harder: ' + ALLN.filter(i=>wrongN.has(i.k)).map(i=>i.ru).join(', ') : ''));
+  markNav(1);
+}
+window.addEventListener('resize', ()=>{ if(activeN!==undefined && $('#t2card') && !$('#t2card').classList.contains('hidden')) Object.keys(NOTICE).forEach(renderList); });
+
+/* ---------- generic dropdown tasks ---------- */
+function buildSelects(container, items){
+  container.innerHTML = items.map((q,qi)=>{
+    const opts = ['<option value="">choose…</option>'].concat(q.opts.map((o,oi)=>'<option value="'+oi+'">'+o+'</option>')).join('');
+    return '<div class="q">'+q.before+' <select data-i="'+qi+'">'+opts+'</select> '+(q.after||'')+'<p class="fb hidden"></p></div>';
+  }).join('');
+}
+function runSelects(container, items, mode){
+  let right = 0;
+  container.querySelectorAll('select').forEach(sel=>{
+    const q = items[+sel.dataset.i];
+    const fb = sel.parentNode.querySelector('.fb');
+    const ok = sel.value!=='' && +sel.value===q.ans;
+    if(mode==='show' && !ok) sel.value = String(q.ans);
+    sel.classList.remove('right','wrong');
+    sel.classList.add(ok?'right':'wrong');
+    sel.disabled = true;
+    fb.classList.remove('hidden');
+    fb.className = 'fb ' + (ok?'okc':'badc');
+    fb.textContent = (ok?'✓ ':'✗ The answer is: ' + q.opts[q.ans] + '. ') + q.fb;
+    scoreItem(ok, q.label);
+    if(ok) right++;
+  });
+  return right;
+}
+
+/* ---------- TASK 3 ---------- */
+const T3 = [
+  {before:'1. After <b>consider</b>, the next verb is', opts:['without changes (buy)','in the -ing form (buying)','in the to-form (to buy)'], ans:1,
+   fb:'consider + -ing, like enjoy + -ing: considering buying, considered asking.', label:'consider + -ing (not to)'},
+  {before:'2. "We\'re considering buying a flat" means', opts:['we have already bought it','we decided not to buy it','we haven\'t decided yet'], ans:2,
+   fb:'It\'s a plan in progress: we\'re thinking about it.', label:"We're considering… = not decided yet"},
+  {before:'3. We say "We\'re considering", not "We consider", because', opts:['it\'s a plan we\'re thinking about now','it\'s something we do every year','it happened in the past'], ans:0,
+   fb:'Right now, for some time: be + considering. "I consider him a friend" is a different meaning (= I think he is).', label:"We're considering (now), not We consider"},
+  {before:'4. "Have you considered renting…?" is a way to', opts:['ask about your past','give advice politely','complain about something'], ans:1,
+   fb:'Softer than "You should rent": it sounds like an idea, not an order.', label:'Have you considered…? = soft advice'},
+  {before:'5. After <b>consider</b>, we use', opts:['no preposition: consider buying','about: consider about buying','of: consider of buying'], ans:0,
+   fb:'Not like Russian "думать о": consider + thing / -ing, no "about".', label:'no "about" after consider'}
+];
+buildSelects($('#t3qs'), T3);
+function t3(mode){
+  const r = runSelects($('#t3qs'), T3, mode);
+  $('#t3count').textContent = r + '/' + T3.length;
+  $('#t3check').disabled = $('#t3show').disabled = true;
+  sendTask(3, 'Rules: ' + r + '/' + T3.length);
+}
+$('#t3check').onclick = ()=>t3('check');
+$('#t3show').onclick = ()=>t3('show');
+
+/* ---------- TASK 4 ---------- */
+const T4 = [
+  {lines:["We're considering buying a flat.","We're considering to buy a flat.","We're thinking about buying a flat."], bad:1,
+   fb:'After consider, use -ing: considering buying.', label:'considering buying (not to buy)'},
+  {lines:["I'm considering about changing jobs.","I'm considering changing jobs.","I'm thinking about changing jobs."], bad:0,
+   fb:'No "about" after consider. "Thinking about" needs it, "considering" doesn\'t.', label:'considering changing (no about)'},
+  {lines:["Have you considered asking your wife?","Did you ask your wife first?","Have you considered to ask your wife?"], bad:2,
+   fb:'Have you considered + -ing: Have you considered asking…?', label:'Have you considered asking…?'},
+  {lines:["Kodak didn't consider the risks.","Kodak didn't considered the risks.","Kodak didn't think about the risks."], bad:1,
+   fb:'After didn\'t, the verb has no -ed: didn\'t consider.', label:"didn't consider (not considered)"},
+  {lines:["Right now I consider moving to Dresden.","I'm not considering moving at the moment.","Right now I'm considering moving to Dresden."], bad:0,
+   fb:'For a plan you\'re thinking about now: I\'m considering moving.', label:"I'm considering moving (now)"},
+  {lines:["The main thing to consider is the price.","The main thing to consider it's the price.","The main thing you should consider is the price."], bad:1,
+   fb:'One verb is enough: The main thing to consider is…', label:'The main thing to consider is…'}
+];
+let t4done = 0, t4right = 0;
+$('#t4qs').innerHTML = T4.map((q,qi)=>'<div class="q"><b>'+(qi+1)+'.</b><div class="choices">'+
+  q.lines.map((l,li)=>'<button type="button" class="choice" data-q="'+qi+'" data-l="'+li+'">'+l+'</button>').join('')+
+  '</div><p class="fb hidden"></p></div>').join('');
+$$('#t4qs .choice').forEach(b=>b.onclick=()=>{
+  const q = T4[+b.dataset.q], box = b.parentNode, fb = box.parentNode.querySelector('.fb');
+  if(box.dataset.locked) return; box.dataset.locked = 1;
+  const ok = +b.dataset.l===q.bad;
+  box.querySelectorAll('.choice').forEach(x=>x.disabled=true);
+  const badBtn = box.querySelector('[data-l="'+q.bad+'"]');
+  badBtn.classList.add('right');
+  if(!ok) b.classList.add('wrong');
+  fb.classList.remove('hidden');
+  fb.className = 'fb ' + (ok?'okc':'badc');
+  fb.textContent = ok ? '✓ Yes, that one is wrong. ' + q.fb : '✗ The line you tapped is fine. The wrong one is in green: "' + q.lines[q.bad] + '". ' + q.fb;
+  scoreItem(ok, q.label);
+  t4done++; if(ok) t4right++;
+  $('#t4count').textContent = t4right + '/' + t4done;
+  if(t4done===T4.length) sendTask(4, 'Wrong lines found: ' + t4right + '/' + T4.length);
+});
+
+/* ---------- TASK 5 : rebuild ---------- */
+const T5 = [
+  {prompt:"We're thinking about buying a flat.", parts:["We're","considering","buying","a flat."], extra:"to buy", label:"We're considering buying a flat."},
+  {prompt:"Maybe I'll change jobs. I'm not sure yet.", parts:["I'm","considering","changing","jobs."], extra:"to change", label:"I'm considering changing jobs."},
+  {prompt:"Why don't you rent for two more years? (advice)", parts:["Have","you","considered","renting","for two more years?"], extra:"to rent", label:"Have you considered renting…?"},
+  {prompt:"Maybe we'll also move to a cheaper area.", parts:["We're","also","considering","moving","to a cheaper area."], extra:"about", label:"We're also considering moving…"},
+  {prompt:"Blockbuster forgot about the risk of doing nothing.", parts:["Blockbuster","didn't","consider","the risk","of doing nothing."], extra:"considered", label:"didn't consider the risk of doing nothing"},
+  {prompt:"What's most important? The kindergarten.", parts:["The main thing","to consider","is","the kindergarten."], extra:"it's", label:"The main thing to consider is…"}
+];
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+$('#t5qs').innerHTML = T5.map((q,qi)=>{
+  let tiles = shuffle(q.parts.concat([q.extra]));
+  if(tiles.slice(0,q.parts.length).join('|')===q.parts.join('|')) tiles = tiles.reverse();
+  return '<div class="q" data-q="'+qi+'"><div class="prompt">'+(qi+1)+'. '+q.prompt+'</div><div class="slot"></div><div class="tiles">'+
+    tiles.map((t,ti)=>'<button type="button" class="tile" data-t="'+ti+'">'+t+'</button>').join('')+'</div><p class="fb hidden"></p></div>';
+}).join('');
+$$('#t5qs .q').forEach(qd=>{
+  const slot = qd.querySelector('.slot');
+  qd.querySelectorAll('.tiles .tile').forEach(t=>t.onclick=()=>{
+    if(qd.dataset.locked) return;
+    t.classList.add('used');
+    const c = document.createElement('button'); c.type='button'; c.className='tile'; c.textContent=t.textContent; c.dataset.src=t.dataset.t;
+    c.onclick=()=>{ if(qd.dataset.locked) return; t.classList.remove('used'); c.remove(); };
+    slot.appendChild(c);
+  });
+});
+function t5(mode){
+  let r = 0;
+  $$('#t5qs .q').forEach(qd=>{
+    const q = T5[+qd.dataset.q], slot = qd.querySelector('.slot'), fb = qd.querySelector('.fb');
+    const built = Array.from(slot.children).map(c=>c.textContent).join(' ');
+    const target = q.parts.join(' ');
+    const ok = built===target;
+    qd.dataset.locked = 1;
+    slot.classList.add(ok?'right':'wrong');
+    fb.classList.remove('hidden');
+    fb.className = 'fb ' + (ok?'okc':'badc');
+    fb.textContent = ok ? '✓ ' + target : '✗ The answer is: ' + target + (built?' (you built: ' + built + ')':'');
+    scoreItem(ok, q.label); if(ok) r++;
+  });
+  $('#t5count').textContent = r + '/' + T5.length;
+  $('#t5check').disabled = $('#t5show').disabled = true;
+  const built = $$('#t5qs .q').map(qd=>Array.from(qd.querySelector('.slot').children).map(c=>c.textContent).join(' ')||'—');
+  sendTask(5, 'Rebuilt: ' + r + '/' + T5.length + ' | ' + built.join(' / '));
+}
+$('#t5check').onclick = ()=>t5('check');
+$('#t5show').onclick = ()=>t5('show');
+
+/* ---------- TASK 6 A ---------- */
+const BANK = ['how customers would feel','the effect on her family','all the options for the future','the risk of doing nothing'];
+const T6A = [
+  {before:'1. <b>Coca-Cola, 1985.</b> They changed the taste and called it New Coke. People were angry, and in 3 months the old Coke was back. Coca-Cola didn\'t consider', ans:0, fb:'People were used to the classic taste.', label:"didn't consider how customers would feel"},
+  {before:'2. <b>Anna</b> said yes to a job in London in 5 seconds. The rent is huge, her partner can\'t find a job, the kids miss their friends. Anna didn\'t consider', ans:1, fb:'The move changed life for everyone, not only for her.', label:"didn't consider the effect on her family"},
+  {before:'3. <b>Blockbuster, 2000.</b> They said no to buying Netflix for $50 million: "People will always come to our shops." Blockbuster didn\'t consider', ans:3, fb:'They thought nothing would change, so they did nothing.', label:"didn't consider the risk of doing nothing"},
+  {before:'4. <b>Kodak, 1975.</b> An engineer made the first digital camera, but the managers wanted to sell film. Kodak didn\'t consider', ans:2, fb:'The future was digital, and they didn\'t look at that option.', label:"didn't consider all the options for the future"}
+];
+T6A.forEach(q=>q.opts=BANK);
+buildSelects($('#t6a'), T6A);
+function t6a(mode){
+  const r = runSelects($('#t6a'), T6A, mode);
+  $('#t6acount').textContent = r + '/' + T6A.length;
+  $('#t6check').disabled = $('#t6show').disabled = true;
+  t6state.a = r;
+  $('#t6bwrap').classList.remove('hidden');
+  startChat();
+}
+const t6state = {a:0, b:0, bwrong:[]};
+$('#t6check').onclick = ()=>t6a('check');
+$('#t6show').onclick = ()=>t6a('show');
+
+/* ---------- TASK 6 B : chat ---------- */
+const REPLIES = {
+  cheap:"Have you considered buying a cheap one this time?",
+  ask:"Have you considered asking her?",
+  tyres:"Have you considered getting puncture-resistant tyres?",
+  dry:"Have you considered getting a dehumidifier?"
+};
+const CHAT = [
+  {them:"My bike was stolen again 🤬 Third time this year!", opts:['tyres','cheap','dry'], ans:'cheap', fb:'An expensive bike in Leipzig is a big risk.'},
+  {them:"I have no idea what to get Lena for New Year 🎁", opts:['ask','cheap','tyres'], ans:'ask', fb:'The simplest option: ask her.'},
+  {them:"Got a puncture on the way to work. Again. That's glass on the bike lane for you 🙄", opts:['dry','ask','tyres'], ans:'tyres', fb:'You know this one from your own experience!'},
+  {them:"Our flat is so humid, the clothes never dry 😩", opts:['cheap','dry','ask'], ans:'dry', fb:'A dehumidifier helps with humidity.'},
+  {them:"Btw, are you guys still renting?", custom:["Yes, and we're not considering buying anything.","Yes, but we're considering buying a flat.","Yes, but we considered buying a flat years ago."], cans:1, fb:"Right now, not decided yet: we're considering buying."}
+];
+let chatI = 0, chatWrongNow = false;
+function addMsg(text, who){ const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text; $('#chatlog').appendChild(d); }
+function startChat(){ if(chatI===0 && !$('#chatlog').children.length) showChat(); }
+function showChat(){
+  const c = CHAT[chatI];
+  addMsg(c.them,'them');
+  chatWrongNow = false;
+  const opts = c.custom ? c.custom.map((t,i)=>({t, ok:i===c.cans})) : c.opts.map(k=>({t:REPLIES[k], ok:k===c.ans}));
+  $('#chatopts').innerHTML = opts.map((o,i)=>'<button type="button" class="choice" data-ok="'+(o.ok?1:0)+'">'+o.t+'</button>').join('');
+  $('#chatfb').textContent = '';
+  $$('#chatopts .choice').forEach(b=>b.onclick=()=>{
+    if(b.dataset.ok==='1'){
+      scoreItem(!chatWrongNow, 'Chat: ' + b.textContent);
+      if(!chatWrongNow) t6state.b++; else t6state.bwrong.push(b.textContent);
+      addMsg(b.textContent,'me');
+      $('#chatopts').innerHTML = '';
+      $('#chatfb').className = 'fb okc';
+      $('#chatfb').textContent = '✓ ' + c.fb;
+      chatI++;
+      if(chatI < CHAT.length) setTimeout(showChat, 700);
+      else { setTimeout(()=>{ addMsg("Nice! Good luck with it 🙌",'them'); $('#chatfb').textContent = 'Task 6 done. Go on to Task 7 ↓'; }, 600);
+        sendTask(6, 'Part A: ' + t6state.a + '/4; chat first try: ' + t6state.b + '/5'); }
+    } else {
+      chatWrongNow = true; b.classList.add('wrong'); b.disabled = true;
+      $('#chatfb').className = 'fb badc';
+      $('#chatfb').textContent = "✗ That doesn't fit Misha's message. Try another reply.";
+    }
+  });
+}
+
+/* ---------- live hints (Task 7, 8) ---------- */
+function hintFor(text){
+  if(/consider(?:ing|ed|s)?\s+to\s+[a-z]/i.test(text)) return "After consider, use the -ing form: considering buying, not considering to buy.";
+  if(/consider(?:ing|ed|s)?\s+about\b/i.test(text)) return "No 'about' after consider: considering moving, not considering about moving.";
+  if(/\b(?:I|we|We)\s+consider\s+[a-z]+ing\b/.test(text)) return "Is it a plan you're thinking about now? Then: I'm / We're considering…";
+  if(/didn't considered/i.test(text)) return "After didn't, no -ed: didn't consider.";
+  return '';
+}
+function wireHint(id){
+  const ta = document.getElementById(id), h = document.querySelector('.hint[data-for="'+id+'"]');
+  ta.addEventListener('input', ()=>{ const m = hintFor(ta.value); h.textContent = m ? '💡 ' + m : ''; h.classList.toggle('hidden', !m); });
+}
+['m1','m2','m3','m4','upd'].forEach(wireHint);
+
+/* ---------- TASK 7 ---------- */
+$('#t7done').onclick = ()=>{
+  $('#t7model').classList.remove('hidden');
+  const t = ['m1','m2','m3','m4'].map((id,i)=>(i+1)+') '+document.getElementById(id).value.trim()).join('\n');
+  sendTask(7, t);
+  $('#t7done').textContent = 'Saved ✓ (you can edit and save again)';
+};
+
+/* ---------- TASK 8 ---------- */
+const wcount = s => (s.trim().match(/\S+/g)||[]).length;
+$('#upd').addEventListener('input', ()=>$('#wc').textContent = wcount($('#upd').value));
+$('#t8post').onclick = ()=>{
+  const txt = $('#upd').value.trim();
+  if(wcount(txt) < 25){ $('#t8fb').className='fb'; $('#t8fb').textContent = 'A bit more, please: aim for 60–100 words.'; return; }
+  const esc = txt.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  $('#myUpdateSlot').innerHTML = '<div class="prow"><div class="post"><div class="meta"><b>u/vasya_in_leipzig</b> · just now</div><div style="white-space:pre-wrap">'+esc+
+    '</div></div></div><div class="prow"><div class="post reply"><div class="meta"><b>u/SaxonyFlats</b> · just now</div><div>Sounds like a good plan. Good luck with the call, and tell us what you decide! 🙌</div></div></div>';
+  $('#t8fb').className = 'fb okc';
+  $('#t8fb').innerHTML = '✓ Posted! <a href="#myUpdateSlot">See it in the thread</a>. Now record the voice message below.';
+  sendTask(8, txt);
+  $('#voiceWrap').classList.remove('hidden');
+};
+
+/* ---------- voice timer ---------- */
+let tInt = null, tSec = 0, round = 1; const rounds = [];
+const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+$('#tStart').onclick = ()=>{
+  tSec = 0; $('#timer').textContent = '0:00';
+  tInt = setInterval(()=>{ tSec++; $('#timer').textContent = fmt(tSec); }, 1000);
+  $('#tStart').disabled = true; $('#tStop').disabled = false;
+};
+$('#tStop').onclick = ()=>{
+  clearInterval(tInt); rounds.push(tSec);
+  $('#tLog').textContent = rounds.map((s,i)=>'Round '+(i+1)+': '+fmt(s)).join(' · ') + (rounds.length===2 ? (rounds[1]<rounds[0] ? ' 🎉 Faster!' : ' Try once more, a bit faster?') : '');
+  round++; $('#tStart').textContent = 'Start round ' + round; $('#tStart').disabled = false; $('#tStop').disabled = true;
+  updateFinish();
+};
+
+/* ---------- finish ---------- */
+function updateFinish(){
+  $('#finalScore').textContent = score.total ? (score.right + ' of ' + score.total + ' right first time') : '—';
+  const m = Array.from(missed);
+  $('#missedWrap').innerHTML = m.length ? '<p><b>Worth another look:</b></p><ul>' + m.map(x=>'<li>'+x+'</li>').join('') + '</ul>' : '';
+  const name = $('#sname').value.trim() || 'Vasily Belov';
+  const lines = [
+    'Homework 08.12 · consider · ' + name,
+    'Score: ' + score.right + '/' + score.total + ' right first time',
+    taskTexts[1] ? 'Task 1: ' + taskTexts[1] : '',
+    taskTexts[7] ? '\nMake it yours:\n' + taskTexts[7] : '',
+    taskTexts[8] ? '\nMy update:\n' + taskTexts[8] : '',
+    rounds.length ? '\nVoice message: ' + rounds.map(fmt).join(' → ') + ' (sending it now)' : '',
+    m.length ? '\nWorth another look: ' + m.join('; ') : ''
+  ].filter(Boolean);
+  $('#msgbox').textContent = lines.join('\n');
+}
+$('#sname').addEventListener('input', updateFinish);
+$('#copyBtn').onclick = ()=>{
+  const t = $('#msgbox').textContent;
+  const done = ()=>{ $('#copied').textContent = 'Copied! Paste it into Telegram.'; };
+  try{ navigator.clipboard.writeText(t).then(done, fallback); }catch(e){ fallback(); }
+  function fallback(){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
+};
+updateFinish();
+</script>
+</body>
+</html>
