@@ -36,6 +36,9 @@ button.btn{font:inherit;border:0;background:var(--ink);color:#fff;border-radius:
 button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 button.btn:disabled{opacity:.45;cursor:default}
 .counter{font-weight:700;margin-left:6px}
+#s1 .inner{margin-bottom:14px}
+#s1 .inner.answer{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+#s1 #t2card{padding-top:14px;border-top:1px solid var(--line);scroll-margin-top:84px}
 /* reddit thread */
 .sub{font-size:13px;color:var(--muted);margin-bottom:4px}
 .post{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -134,14 +137,14 @@ pre.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);bor
 </div>
 
 <!-- TASK 1 + 2 : THREAD -->
-<section id="s1">
-  <div class="card" id="t1card">
+<section id="s1" class="card">
+  <div class="inner" id="t1card">
     <span class="tasklabel">Task 1</span>
     <h2>Read the thread</h2>
     <p class="instr">You posted a question on Reddit. Read your post and the replies. <b>Is anything different from what really happened to you?</b></p>
     <p class="small" id="t1summary"></p>
   </div>
-  <div class="card hidden" id="t2card">
+  <div class="inner hidden" id="t2card">
     <span class="tasklabel">Task 2</span>
     <h2>Find the expressions</h2>
     <p class="instr">Next to each post there is a list of Russian phrases. Tap a phrase in the list, then tap the English expression in the text. <span class="counter" id="t2count">0/9</span></p>
@@ -195,7 +198,7 @@ pre.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);bor
 
   <div id="myUpdateSlot"></div>
 
-  <div class="card" id="t1answer">
+  <div class="inner answer" id="t1answer">
     <p><b>Is anything different from what really happened to you?</b></p>
     <div class="choices" id="t1choices">
       <button class="choice" type="button" data-v="No, it's all true">No, it's all true</button>
