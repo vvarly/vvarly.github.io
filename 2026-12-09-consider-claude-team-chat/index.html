@@ -130,6 +130,17 @@ pre.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);bor
 .topbar .lookbar{position:static;flex-basis:auto;width:calc(100% + 24px);margin:6px -12px -8px;padding:9px 14px;font-size:15px;font-weight:600;display:block}
 .topbar .lookbar.hidden{display:none!important}
 section,.card{scroll-margin-top:120px}
+.mrow{padding:8px 0;border-bottom:1px solid var(--line)}
+.mru{font-weight:600;margin-bottom:6px}
+.mslot{min-height:44px;border:1px dashed #b9b2a2;border-radius:10px;padding:6px;background:#fff}
+.mslot.over{border-color:var(--sel);background:var(--sel-soft)}
+.mslot.right{border:1px solid var(--ok);background:var(--ok-soft)}
+.mslot.wrong{border:1px solid var(--bad);background:var(--bad-soft)}
+.mslot .ph{color:var(--muted);font-size:14px}
+.mbank{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;position:sticky;bottom:0;background:var(--paper);padding:8px 0}
+.mchip{font:inherit;font-size:15px;text-align:left;background:#fff;border:1px solid #cfc8b8;border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--ink)}
+.mchip.sel{border-color:var(--sel);background:var(--sel-soft)}
+.mslot .mchip{border-color:var(--sel)}
 .linkbtn{background:none;border:0;color:var(--sel);font:inherit;font-size:14px;cursor:pointer;padding:0;text-decoration:underline}
 </style>
 </head>
@@ -315,6 +326,18 @@ section,.card{scroll-margin-top:120px}
   <div id="t7qs"></div>
   <button class="btn" type="button" id="t7check">Check and see the models</button>
   <span class="counter" id="t7count"></span>
+</section>
+
+<!-- REVIEW -->
+<section id="srev" class="card">
+  <span class="tasklabel" style="background:var(--sel)">From last week</span>
+  <h2>Do you remember?</h2>
+  <p class="instr">Phrases from our lesson a week ago. Match each English line to the Russian one: tap an English line, then tap its place (or drag it there). Then press Check.</p>
+  <div id="mtask"><div id="mrows"></div><div id="mbank" class="mbank"></div></div>
+  <button class="btn" type="button" id="mcheck">Check my answers</button>
+  <button class="btn ghost" type="button" id="mshow">Show answers</button>
+  <span class="counter" id="mcount"></span>
+  <p class="fb" id="mfb"></p>
 </section>
 
 <!-- TASK 8 -->
@@ -662,6 +685,7 @@ $('#t6done').onclick = ()=>{
   $('#t6done').textContent = 'Saved ✓ (you can edit and save again)';
 };
 
+let t7Text = '';
 /* ---------- TASK 7 : translation ---------- */
 const T4 = [
   {ru:'Вы не думали провести воркшоп для команды?', model:'Have you considered running a workshop for the team?', keys:[/have you considered \w+ing/i], label:'Have you considered running…?'},
@@ -699,8 +723,62 @@ $('#t7check').onclick = ()=>{
   });
   $('#t7count').textContent = r + '/' + T4.length;
   $('#t7check').disabled = true;
-  sendTask(7, 'Key phrases: ' + r + '/' + T4.length + ' | ' + lines.map((l,i)=>(i+1)+') '+l).join(' / '));
+  t7Text = 'Key phrases: ' + r + '/' + T4.length + ' | ' + lines.map((l,i)=>(i+1)+') '+l).join(' / ');
+  sendTask(7, [t7Text, matchText].filter(Boolean).join('\n'));
 };
+
+/* ---------- REVIEW : match last week's phrases ---------- */
+const MATCH = [
+  {ru:'Дождь? Меня это не напрягает.', en:"It doesn't bother me."},
+  {ru:'Прежде чем подписывать, прочитай мелкий шрифт.', en:'Read the fine print before you sign.'},
+  {ru:'Извини, я не расслышал.', en:"Sorry, I didn't catch that."},
+  {ru:'В этом магазине большой выбор ноутбуков.', en:'This shop has a wide range of laptops.'},
+  {ru:'Если не Claude, то какая альтернатива?', en:"If not Claude, what's the alternative?"},
+  {ru:'Через три года у нас будет офис в Дубае.', en:"In three years we'll have an office in Dubai."}
+];
+const mOrder = [3,0,5,2,4,1];
+$('#mrows').innerHTML = MATCH.map((m,i)=>'<div class="mrow" data-i="'+i+'"><div class="mru">'+(i+1)+'. '+m.ru+'</div><div class="mslot" data-i="'+i+'"><span class="ph">tap or drop the English here</span></div></div>').join('');
+$('#mbank').innerHTML = mOrder.map(i=>'<button type="button" class="mchip" draggable="true" data-i="'+i+'">'+MATCH[i].en+'</button>').join('');
+let mSel = null, mLocked = false;
+function placeChip(chip, slot){
+  if(mLocked) return;
+  const old = slot.querySelector('.mchip'); if(old) $('#mbank').appendChild(old);
+  slot.querySelector('.ph').style.display = 'none';
+  slot.appendChild(chip); chip.classList.remove('sel'); mSel = null;
+  $$('.mslot').forEach(s=>{ if(!s.querySelector('.mchip')) s.querySelector('.ph').style.display = ''; });
+}
+$('#mtask').addEventListener('click', e=>{
+  if(mLocked) return;
+  const chip = e.target.closest('.mchip'), slot = e.target.closest('.mslot');
+  if(chip && chip.parentNode.id==='mbank'){ $$('.mchip').forEach(c=>c.classList.remove('sel')); chip.classList.add('sel'); mSel = chip; return; }
+  if(chip && slot){ $('#mbank').appendChild(chip); $$('.mslot').forEach(s=>{ if(!s.querySelector('.mchip')) s.querySelector('.ph').style.display = ''; }); return; }
+  if(slot && mSel) placeChip(mSel, slot);
+});
+$$('.mchip').forEach(c=>c.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text', c.dataset.i); }));
+$$('.mslot').forEach(sl=>{
+  sl.addEventListener('dragover', e=>{ e.preventDefault(); sl.classList.add('over'); });
+  sl.addEventListener('dragleave', ()=>sl.classList.remove('over'));
+  sl.addEventListener('drop', e=>{ e.preventDefault(); sl.classList.remove('over'); const c = document.querySelector('.mchip[data-i="'+e.dataTransfer.getData('text')+'"]'); if(c) placeChip(c, sl); });
+});
+let matchText = '';
+function mCheck(mode){
+  mLocked = true; let r = 0; const miss = [];
+  $$('.mslot').forEach(sl=>{
+    const i = +sl.dataset.i, chip = sl.querySelector('.mchip');
+    const ok = mode==='check' && chip && +chip.dataset.i===i;
+    if(!ok){ const right = document.querySelector('.mchip[data-i="'+i+'"]'); sl.querySelector('.ph').style.display='none'; if(chip && chip!==right) $('#mbank').appendChild(chip); sl.appendChild(right); miss.push(MATCH[i].en); }
+    sl.classList.add(ok?'right':'wrong'); scoreItem(ok, MATCH[i].en); if(ok) r++;
+  });
+  $('#mbank').innerHTML = '';
+  $('#mcount').textContent = r + '/' + MATCH.length;
+  $('#mcheck').disabled = $('#mshow').disabled = true;
+  $('#mfb').className = 'fb ' + (miss.length?'badc':'okc');
+  $('#mfb').textContent = miss.length ? 'Worth another look: ' + miss.join(' · ') : '✓ You remember them all!';
+  matchText = 'Last week (match): ' + r + '/' + MATCH.length + (miss.length ? '; missed: ' + miss.join('; ') : '');
+  sendTask(7, [t7Text, matchText].filter(Boolean).join('\n'));
+}
+$('#mcheck').onclick = ()=>mCheck('check');
+$('#mshow').onclick = ()=>mCheck('show');
 
 /* ---------- TASK 8 : reply ---------- */
 wireHint('upd');
