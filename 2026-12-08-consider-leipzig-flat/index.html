@@ -36,9 +36,9 @@ button.btn{font:inherit;border:0;background:var(--ink);color:#fff;border-radius:
 button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 button.btn:disabled{opacity:.45;cursor:default}
 .counter{font-weight:700;margin-left:6px}
-#s1 .inner{margin-bottom:14px}
-#s1 .inner.answer{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
-#s1 #t2card{padding-top:14px;border-top:1px solid var(--line);scroll-margin-top:110px}
+.card.joined{margin-bottom:0;border-bottom:0;border-radius:16px 16px 0 0}
+.card.joined + .card.hidden + .prow .post.first,.card.joined + .prow .post.first{border-radius:0 0 16px 16px;border-top:1px solid var(--line)}
+#s1 .card.joined ~ .prow[data-post="p1"]{margin-top:0}
 /* reddit thread */
 .sub{font-size:13px;color:var(--muted);margin-bottom:4px}
 .post{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -137,23 +137,22 @@ pre.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);bor
 </div>
 
 <!-- TASK 1 + 2 : THREAD -->
-<section id="s1" class="card">
-  <div class="inner" id="t1card">
+<section id="s1">
+  <div class="card joined" id="t1card">
     <span class="tasklabel">Task 1</span>
     <h2>Read the thread</h2>
     <p class="instr">You posted a question on Reddit. Read your post and the replies. <b>Is anything different from what really happened to you?</b></p>
     <p class="small" id="t1summary"></p>
   </div>
-  <div class="inner hidden" id="t2card">
+  <div class="card hidden" id="t2card">
     <span class="tasklabel">Task 2</span>
     <h2>Find the expressions</h2>
     <p class="instr">Next to each post there is a list of Russian phrases. Tap a phrase in the list, then tap the English expression in the text. <span class="counter" id="t2count">0/9</span></p>
   </div>
 
-  <div class="sub">r/leipzig · Housing</div>
-
   <div class="prow" data-post="p1">
-    <div class="post">
+    <div class="post first">
+      <div class="sub">r/leipzig · Housing</div>
       <div class="meta"><b>u/vasya_in_leipzig</b> · 9h</div>
       <h3>Renting vs buying in Leipzig: what should we consider?</h3>
       <div class="ptext">Hi all! We're a family of three: me, my wife and our daughter, who goes to kindergarten here. We rent a flat, and heating and energy cost us about €400 a month.<br>So <span class="ch" data-k="a">we're considering buying a flat</span>.<br>We have a few ideas: buy a friend's flat, buy a small flat and rent it out, or buy something in a cheaper neighbourhood. But we'd like to stay in our area because of the kindergarten and, later, school.<br>Before we decide, we want to <span class="ch" data-k="b">consider all the options</span>.<br><span class="ch" data-k="c">The main thing to consider is</span> the money, of course, but the rules and taxes here are really unclear to me.<br>Any advice?</div>
@@ -198,7 +197,7 @@ pre.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);bor
 
   <div id="myUpdateSlot"></div>
 
-  <div class="inner answer" id="t1answer">
+  <div class="card" id="t1answer">
     <p><b>Is anything different from what really happened to you?</b></p>
     <div class="choices" id="t1choices">
       <button class="choice" type="button" data-v="No, it's all true">No, it's all true</button>
@@ -453,6 +452,7 @@ function setActive(item){
 function feedback(post, msg){ const f = document.querySelector('.prow[data-post="'+post+'"] .nlist .nfeed'); if(f) f.textContent = msg; }
 
 function startNotice(){
+  $('#t1card').classList.remove('joined');
   $('#t2card').classList.remove('hidden');
   $$('.prow[data-post]').forEach(r=>{ r.classList.add('noticing'); r.querySelector('.nlist').classList.remove('hidden'); });
   setActive(NOTICE.p1[0]);
