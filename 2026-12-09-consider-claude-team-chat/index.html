@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude at work · consider</title>
+<style>
+:root{
+  --bg:#f3efe7; --paper:#fffdf8; --ink:#1f2633; --muted:#6b7280; --line:#e3ddd0;
+  --accent:#d9480f; --accent-soft:#fff0e6;
+  --sel:#2f62c9; --sel-soft:#e7eefc;
+  --ok:#2b8a3e; --ok-soft:#e6f4ea; --bad:#c92a2a; --bad-soft:#fdecec;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:70px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;margin:0 0 .4em}
+a{color:var(--sel)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(31,38,51,.97);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar .brand{font-weight:700;font-size:14px;margin-right:auto}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap}
+.topbar nav a{color:#fff;text-decoration:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid rgba(255,255,255,.35)}
+.topbar nav a.done{background:#fff;color:var(--ink)}
+.topbar button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:3px 10px;font-size:13px;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px}
+.hero{background:var(--ink);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:18px}
+.hero p{margin:.3em 0;color:#dde3ee}
+.hero .goal{background:rgba(255,255,255,.08);border-left:3px solid var(--accent);padding:8px 12px;border-radius:8px;margin-top:12px;color:#fff}
+section,.card{scroll-margin-top:70px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 16px;margin:16px 0}
+.tasklabel{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.instr{color:#374151;margin:.2em 0 .6em}
+.small{font-size:14px;color:var(--muted)}
+.hidden{display:none!important}
+button.btn{font:inherit;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;margin:6px 6px 0 0}
+button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+button.btn:disabled{opacity:.45;cursor:default}
+.counter{font-weight:700;margin-left:6px}
+.card.joined{margin-bottom:0;border-bottom:0;border-radius:16px 16px 0 0}
+.card.joined + .card.hidden + .prow .post.first,.card.joined + .prow .post.first{border-radius:0 0 16px 16px;border-top:1px solid var(--line)}
+#s1 .card.joined ~ .prow[data-post="p1"]{margin-top:0}
+/* reddit thread */
+.sub{font-size:13px;color:var(--muted);margin-bottom:4px}
+.post{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.post .meta{font-size:13px;color:var(--muted);margin-bottom:4px}
+.post .meta b{color:var(--ink)}
+.post h3{font-size:20px}
+.post .votes{font-size:13px;color:var(--muted);margin-top:6px}
+.reply{margin-left:18px;border-left:2px solid var(--line);padding-left:10px}
+.prow{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.prow .nlist{order:-1}
+@media(min-width:820px){
+  .prow.noticing{grid-template-columns:1fr 270px;align-items:start}
+  .prow.noticing .nlist{position:sticky;top:108px;order:2}
+}
+.ch{border-radius:4px;cursor:default}
+.noticing .ch,.noticing .ptext{cursor:pointer}
+.ch.found{background:var(--sel-soft);box-shadow:inset 0 -2px 0 var(--sel)}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--sel);color:#fff;font-size:11px;font-weight:700;margin-left:3px;vertical-align:2px;padding:0 4px}
+.nlist{background:#fff;border:1px dashed var(--sel);border-radius:12px;padding:10px 12px}
+.nlist h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between}
+.nitem{display:block;width:100%;text-align:left;font:inherit;font-size:15px;background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:5px 0;cursor:pointer;color:var(--ink)}
+.nitem.active{border-color:var(--sel);background:var(--sel-soft)}
+.nitem .arrow{color:var(--sel);font-weight:700;font-size:13px;margin-left:4px}
+.nitem.got{cursor:default;border-style:solid}
+.nitem.got .tick{color:var(--sel);font-weight:700}
+.nitem .mean{display:block;font-size:13px;color:var(--muted)}
+.nfeed{font-size:14px;min-height:1.3em;color:var(--sel);margin-top:4px}
+.lookbar{position:fixed;left:0;right:0;bottom:0;background:var(--sel);color:#fff;padding:10px 14px;font-size:15px;z-index:30}
+/* choices */
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.choice{font:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.choice.picked{border-color:var(--sel);background:var(--sel-soft)}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice:disabled{cursor:default;color:var(--ink)}
+textarea,input[type=text]{width:100%;font:inherit;border:1px solid #cfc8b8;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--sel);outline-offset:1px}
+select{font:inherit;font-size:15px;border:1px solid #cfc8b8;border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink);max-width:100%}
+select.right{border-color:var(--ok);background:var(--ok-soft)}
+select.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{font-size:14px;margin:4px 0 0;color:#374151}
+.fb.okc{color:var(--ok)} .fb.badc{color:var(--bad)}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.compare{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.compare div{margin:3px 0}
+/* tiles */
+.prompt{font-weight:600}
+.slot{min-height:46px;border:1px dashed #b9b2a2;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;background:#fff}
+.slot.right{border:1px solid var(--ok);background:var(--ok-soft)}
+.slot.wrong{border:1px solid var(--bad);background:var(--bad-soft)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tile{font:inherit;font-size:15px;background:#fff;border:1px solid #cfc8b8;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.slot .tile{background:var(--sel-soft);border-color:var(--sel)}
+.tile.used{visibility:hidden}
+/* chat */
+.chat{background:#e9eef5;border-radius:14px;padding:12px;max-width:560px}
+.chathead{font-weight:700;font-size:14px;margin-bottom:8px}
+.msg{max-width:85%;padding:7px 11px;border-radius:14px;margin:6px 0;font-size:15px;line-height:1.4}
+.msg.them{background:#fff;border-bottom-left-radius:4px}
+.msg.me{background:#d8e6ff;margin-left:auto;border-bottom-right-radius:4px}
+.chatopts .choice{display:block;width:100%;margin:6px 0}
+/* write */
+.hint{background:var(--sel-soft);color:#1e3a78;border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
+.model{background:#fbf6ea;border:1px solid #eadfc6;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.starter{font-weight:600;margin:12px 0 4px}
+.timer{font:700 32px/1 ui-monospace,Menlo,monospace;margin:8px 0}
+.gloss{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.gloss .panel{background:var(--paper);width:100%;max-width:620px;max-height:80vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.gloss li{margin:6px 0}
+.score{font-size:28px;font-weight:700;font-family:Georgia,serif}
+.extra{border-left:4px solid var(--accent)}
+pre.msgbox{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:320px;overflow:auto}
+</style>
+<style>
+.chan{font-size:13px;color:var(--muted);margin-bottom:4px}
+.hear{font-size:12px;margin-left:6px;white-space:nowrap}
+.si{padding:10px 0;border-bottom:1px solid var(--line)}
+.si:last-child{border-bottom:0}
+.si .line{font-weight:600;margin-bottom:4px}
+.tr{padding:12px 0;border-bottom:1px solid var(--line)}
+.tr:last-child{border-bottom:0}
+.tr .ru{font-weight:600;margin-bottom:6px}
+.tr .firstl{font-size:14px;color:#1e3a78;background:var(--sel-soft);border-radius:8px;padding:4px 8px;margin-top:6px}
+.flood .msg2{margin:2px 0}
+.dlg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.dlg .who{font-size:13px;color:var(--muted)}
+.gap{display:inline-block}
+.topbar .lookbar{position:static;flex-basis:auto;width:calc(100% + 24px);margin:6px -12px -8px;padding:9px 14px;font-size:15px;font-weight:600;display:block}
+.topbar .lookbar.hidden{display:none!important}
+section,.card{scroll-margin-top:120px}
+.linkbtn{background:none;border:0;color:var(--sel);font:inherit;font-size:14px;cursor:pointer;padding:0;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">consider · #ai-at-work</div>
+  <nav id="nav">
+    <a href="#s1" data-n="1">1</a><a href="#t2card" data-n="2">2</a><a href="#s3" data-n="3">3</a><a href="#s4" data-n="4">4</a><a href="#s5" data-n="5">5</a><a href="#s6" data-n="6">6</a><a href="#s7" data-n="7">7</a><a href="#s8" data-n="8">8</a>
+  </nav>
+  <button id="glossBtn" type="button">Glossary</button>
+  <div class="lookbar hidden" id="lookbar"></div>
+</div>
+
+<div class="wrap">
+
+<div class="hero">
+  <h1>Claude at work: a waste of time?</h1>
+  <p>Homework after our lesson on 9 December · for Vasily</p>
+  <div class="goal">By the end you can use all 14 expressions from the lesson accurately: the right meaning, the right words around them, and none of the typical mistakes. The big one: <b>Have you considered running…?</b></div>
+</div>
+
+<!-- TASK 1 + 2 : TEAM CHAT -->
+<section id="s1">
+  <div class="card joined" id="t1card">
+    <span class="tasklabel">Task 1</span>
+    <h2>Read the team chat</h2>
+    <p class="instr">You posted an update in your team's channel. Read the chat. <b>Is anything different from what really happened to you?</b></p>
+    <p class="small" id="t1summary"></p>
+  </div>
+  <div class="card hidden" id="t2card">
+    <span class="tasklabel">Task 2</span>
+    <h2>Find the expressions</h2>
+    <p class="instr">Next to each message there is a list of Russian phrases. Tap a phrase in the list, then tap the English expression in the text. <span class="counter" id="t2count">0/14</span></p>
+  </div>
+
+  <div class="prow" data-post="p1">
+    <div class="post first">
+      <div class="chan"># ai-at-work</div>
+      <div class="meta"><b>Vasily F.</b> · Mon 10:02</div>
+      <div class="ptext">Quick update from Dubai.<br>Good news: Anthropic <span class="ch" data-k="a">unblocked our account</span> yesterday.<br>Last week <span class="ch" data-k="b">Anthropic requested verification</span>.<br>We had to <span class="ch" data-k="c">prove that</span> our company is registered in Azerbaijan.<br><span class="ch" data-k="d">It wasn't as hard as I thought</span>: it took two days.</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow" data-post="p2">
+    <div class="post reply">
+      <div class="meta"><b>Vasily F.</b> · Mon 10:04</div>
+      <div class="ptext">Also, <span class="ch" data-k="e">my weekly report is automated</span> now.<br>An agent collects the numbers from the team and writes the report <span class="ch" data-k="f">according to my instructions</span>.<br>I just check it. Ten minutes instead of two hours 🙂</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow" data-post="p3">
+    <div class="post reply">
+      <div class="meta"><b>Elnur</b> · Mon 10:15</div>
+      <div class="ptext">Nice! But we pay for Claude for the whole team, and <span class="ch" data-k="g">our performance hasn't increased</span>.<br>Most people just use it like Google.<br>Maybe it's <span class="ch" data-k="h">a waste of time</span> and money?</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow" data-post="p4">
+    <div class="post reply">
+      <div class="meta"><b>Leyla</b> · Mon 10:21</div>
+      <div class="ptext">Honestly, I have <span class="ch" data-k="i">back-to-back meetings</span> every day. No time for new tools 😅<br><span class="ch" data-k="j">What do I need to do</span> to start?</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow" data-post="p5">
+    <div class="post reply">
+      <div class="meta"><b>Vasily F.</b> · Mon 10:30</div>
+      <div class="ptext"><span class="ch" data-k="k">Have you considered running</span> a short workshop for the team?<br>I can prepare it <span class="ch" data-k="l">by Friday</span>.</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow" data-post="p6">
+    <div class="post reply">
+      <div class="meta"><b>Elnur</b> · Mon 10:34</div>
+      <div class="ptext">Good idea, let's do it.<br>And can Claude help sales? We need to <span class="ch" data-k="m">attract customers</span> in Baku, and our ads don't work.</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div class="prow">
+    <div class="post reply">
+      <div class="meta"><b>Kamran</b> · Mon 10:40</div>
+      <div>Off topic: the printer paper is late again 🙄 Third time this month.</div>
+    </div>
+  </div>
+
+  <div class="prow" data-post="p8">
+    <div class="post reply">
+      <div class="meta"><b>Leyla</b> · Mon 10:41</div>
+      <div class="ptext"><span class="ch" data-k="n">Have you considered changing your supplier?</span> 😄</div>
+    </div>
+    <div class="nlist hidden"></div>
+  </div>
+
+  <div id="myReplySlot"></div>
+
+  <div class="card" id="t1answer">
+    <p><b>Is anything different from what really happened to you?</b></p>
+    <div class="choices" id="t1choices">
+      <button class="choice" type="button" data-v="Yes, it's all true">Yes, it's all true</button>
+      <button class="choice" type="button" data-v="Mostly true, but some details are different">Mostly true, but some details are different</button>
+    </div>
+    <div id="t1diffWrap" class="hidden">
+      <p class="small">What's different? (optional)</p>
+      <textarea id="t1diff" rows="2" placeholder="For example: it took a week, not two days…"></textarea>
+    </div>
+    <button class="btn" type="button" id="t1done" disabled>Done, go to Task 2</button>
+  </div>
+  <div class="nfeed" id="t2done"></div>
+</section>
+
+<!-- TASK 3 : FLOOD -->
+<section id="s3" class="card">
+  <span class="tasklabel">Task 3</span>
+  <h2>Good advice or bad advice?</h2>
+  <p class="instr">Six more messages from the channel. Someone has a problem, someone gives advice. Is it good advice or bad advice? Choose for each one, then press Check.</p>
+  <div id="t3flood"></div>
+  <button class="btn" type="button" id="t3check">Check my answers</button>
+  <button class="btn ghost" type="button" id="t3show">Show answers</button>
+  <span class="counter" id="t3count"></span>
+  <div id="t3notice" class="hidden" style="margin-top:16px">
+    <p class="instr"><b>Look at the advice again.</b> What comes right after <i>Have you considered</i> every time?</p>
+    <div class="choices" id="t3nq"></div>
+    <p class="fb" id="t3nfb"></p>
+  </div>
+</section>
+
+<!-- TASK 4 : SOFT ADVICE -->
+<section id="s4" class="card">
+  <span class="tasklabel">Task 4</span>
+  <h2>Advice in English</h2>
+  <p class="instr"><b>Part A.</b> Your colleagues need advice. Translate each message into English. Stuck? Tap "First letters". Then press Check and compare with the model.</p>
+  <div id="t4tr"></div>
+  <button class="btn" type="button" id="t4trcheck">Check and see the models</button>
+  <span class="counter" id="t4trcount"></span>
+  <p class="instr" style="margin-top:18px"><b>Part B.</b> Now your own advice.</p>
+  <div class="post" style="margin:8px 0 12px">
+    <div class="meta"><b>Aysel</b> (sales) · Tue 09:12</div>
+    <div>I answer the same ten questions from clients every day. It takes me an hour 😩 Any ideas?</div>
+  </div>
+  <p class="instr">Aysel is new, and she's a bit sensitive. Reply with soft advice: one or two ideas.</p>
+  <textarea id="adv" rows="3"></textarea>
+  <div class="hint hidden" data-for="adv"></div>
+  <button class="btn" type="button" id="t4send">Send</button>
+  <p class="fb" id="t4fb"></p>
+  <div class="model hidden" id="t4model"><b>Model answer</b><br>Have you considered writing a short FAQ page for clients? Or have you considered asking Claude to prepare answers to the ten questions?</div>
+</section>
+
+<!-- TASK 5 : DEADLINES + GAPS -->
+<section id="s5" class="card">
+  <span class="tasklabel">Task 5</span>
+  <h2>Leyla's email</h2>
+  <p class="instr"><b>Part A.</b> When can it happen? Choose for each line.</p>
+  <div id="t5a"></div>
+  <p class="instr" style="margin-top:18px"><b>Part B.</b> A week later Leyla writes to Elnur. Choose an expression for each gap. Each expression fits one gap.</p>
+  <div class="post" id="t5b" style="line-height:2"></div>
+  <button class="btn" type="button" id="t5check">Check my answers</button>
+  <button class="btn ghost" type="button" id="t5show">Show answers</button>
+  <span class="counter" id="t5count"></span>
+  <p class="fb" id="t5fb"></p>
+</section>
+
+<!-- TASK 6 : MAKE IT YOURS -->
+<section id="s6" class="card">
+  <span class="tasklabel">Task 6</span>
+  <h2>Make it yours</h2>
+  <p class="instr">Answer about your real work and life, 1–2 sentences each. Use the expressions from the chat. Then press the button to see a model.</p>
+  <div id="t6qs"></div>
+  <button class="btn" type="button" id="t6done">Save and see a model</button>
+</section>
+
+<!-- TASK 7 -->
+<section id="s7" class="card">
+  <span class="tasklabel">Task 7</span>
+  <h2>Say it in English</h2>
+  <p class="instr">Translate each message into English. Stuck? Tap "First letters". Then press Check and compare with the model.</p>
+  <div id="t7qs"></div>
+  <button class="btn" type="button" id="t7check">Check and see the models</button>
+  <span class="counter" id="t7count"></span>
+</section>
+
+<!-- TASK 8 -->
+<section id="s8" class="card">
+  <span class="tasklabel">Task 8</span>
+  <h2>Reply to Elnur</h2>
+  <p class="instr">Elnur thinks Claude may be a waste of time and money. Reply in the channel (60–100 words): what can the team do to really use it, and what will you do and by when? Look back at the chat if you need words. Next lesson you'll tell me this story without notes.</p>
+  <textarea id="upd" rows="6"></textarea>
+  <div class="hint hidden" data-for="upd"></div>
+  <p class="small"><span id="wc">0</span> words</p>
+  <button class="btn" type="button" id="t8post">Post my reply</button>
+  <p class="fb" id="t8fb"></p>
+  <button class="linkbtn hidden" type="button" id="t8modelBtn">See a model answer</button>
+  <div class="model hidden" id="t8model">
+    Elnur, I don't think it's a waste of time. People just don't know what Claude can do. Have you considered running short lessons every week? I can prepare the first workshop by Friday. I'll show how my weekly report is automated now: the agent writes it according to my instructions. For sales, we can ask Claude to write ads that attract customers in Baku. Let's check by the end of the month: if our performance hasn't increased, we can think again.
+  </div>
+</section>
+
+<!-- FINISH -->
+<section id="finish" class="card">
+  <span class="tasklabel" style="background:var(--ink)">Finish</span>
+  <h2>Send it to your teacher</h2>
+  <p class="score" id="finalScore">—</p>
+  <div id="missedWrap"></div>
+  <p class="small">Your name</p>
+  <input type="text" id="sname" value="Vasily Fedyanin">
+  <p class="small" style="margin-top:10px">Your answers are saved automatically. If you like, also copy this message and paste it into Telegram:</p>
+  <pre class="msgbox" id="msgbox"></pre>
+  <button class="btn" type="button" id="copyBtn">Copy</button>
+  <span class="small" id="copied"></span>
+</section>
+
+</div>
+
+
+<div class="gloss hidden" id="gloss">
+  <div class="panel">
+    <h3>Glossary</h3>
+    <ul id="glossList"></ul>
+    <button class="btn" type="button" id="glossClose">Close</button>
+  </div>
+</div>
+<script>
+/* ---------- settings ---------- */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK = '2026-12-09-consider-claude-team-chat';
+const LESSON_DATE = '2026-12-09';
+const STUDENT = 'Vasily Fedyanin';
+const ATTEMPT = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const yg = p => 'https://youglish.com/pronounce/' + encodeURIComponent(p).replace(/%20/g,'%20') + '/english';
+
+/* ---------- scoring ---------- */
+const score = {right:0, total:0};
+const missed = new Set();
+function scoreItem(ok, label){ score.total++; if(ok) score.right++; else if(label) missed.add(label); updateFinish(); }
+
+/* ---------- results sheet (queued) ---------- */
+let sendQueue = Promise.resolve();
+const taskTexts = {};
+function postOnce(body){
+  return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+}
+function sendTask(task, text){
+  taskTexts[task] = text;
+  const payload = JSON.stringify({attempt:ATTEMPT, student:($('#sname')&&$('#sname').value)||STUDENT,
+    homework:HOMEWORK, lessonDate:LESSON_DATE, task:task, text:text,
+    total: score.right + '/' + score.total, missed: Array.from(missed).join('; ')});
+  sendQueue = sendQueue.then(()=>postOnce(payload).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>postOnce(payload)).catch(()=>{})));
+  markNav(task);
+  updateFinish();
+}
+function markNav(n){ const a = document.querySelector('#nav a[data-n="'+n+'"]'); if(a) a.classList.add('done'); }
+
+/* ---------- phrases (notice + glossary) ---------- */
+const NOTICE = {
+  p1:[{k:'a',ru:'разблокировал наш аккаунт',en:'unblocked our account',mean:'you can use the account again',hear:'unblocked'},
+      {k:'b',ru:'Anthropic запросил верификацию',en:'requested verification',mean:'asked you to confirm who you are',hear:'requested verification'},
+      {k:'c',ru:'доказать, что…',en:'prove that…',mean:'show that something is true',hear:'prove that'},
+      {k:'d',ru:'это было не так сложно, как я думал',en:"It wasn't as hard as I thought",mean:'easier than you expected',hear:'as hard as I thought'}],
+  p2:[{k:'e',ru:'мой еженедельный отчёт автоматизирован',en:'my weekly report is automated',mean:'a machine does it, not a person',hear:'automated'},
+      {k:'f',ru:'по моим инструкциям',en:'according to my instructions',mean:'the way I told it to',hear:'according to my instructions'}],
+  p3:[{k:'g',ru:'наша производительность не выросла',en:"our performance hasn't increased",mean:'we work no better than before (until now)',hear:"hasn't increased"},
+      {k:'h',ru:'пустая трата времени',en:'a waste of time',mean:'time you spend for nothing',hear:'a waste of time'}],
+  p4:[{k:'i',ru:'встречи одна за другой',en:'back-to-back meetings',mean:'one meeting right after another, no break',hear:'back to back meetings'},
+      {k:'j',ru:'что мне нужно сделать',en:'What do I need to do…?',mean:'asking for the steps',hear:'what do I need to do'}],
+  p5:[{k:'k',ru:'вы не думали провести…?',en:'Have you considered running…?',mean:'soft advice',hear:'have you considered'},
+      {k:'l',ru:'к пятнице',en:'by Friday',mean:'on Friday or earlier',hear:'by Friday'}],
+  p6:[{k:'m',ru:'привлечь клиентов',en:'attract customers',mean:'make people come and buy',hear:'attract customers'}],
+  p8:[{k:'n',ru:'Не думали сменить поставщика?',en:'Have you considered changing your supplier?',mean:'soft advice',hear:'changing your supplier'}]
+};
+const ALLN = Object.values(NOTICE).flat();
+$('#glossList').innerHTML = ALLN.map(g=>'<li><b>'+g.en+'</b> – '+g.mean+' <a class="hear" href="'+yg(g.hear)+'" target="_blank" rel="noopener">🔊 Hear it</a></li>').join('');
+$('#glossBtn').onclick = ()=>$('#gloss').classList.remove('hidden');
+$('#glossClose').onclick = ()=>$('#gloss').classList.add('hidden');
+$('#gloss').onclick = e=>{ if(e.target.id==='gloss') $('#gloss').classList.add('hidden'); };
+
+/* ---------- TASK 1 ---------- */
+let t1choice = '';
+$$('#t1choices .choice').forEach(b=>b.onclick=()=>{
+  $$('#t1choices .choice').forEach(x=>x.classList.remove('picked'));
+  b.classList.add('picked'); t1choice = b.dataset.v;
+  $('#t1diffWrap').classList.toggle('hidden', !t1choice.startsWith('Mostly'));
+  $('#t1done').disabled = false;
+});
+$('#t1done').onclick = ()=>{
+  const diff = $('#t1diff').value.trim();
+  const text = t1choice + (diff ? ' — ' + diff : '');
+  sendTask(1, text);
+  $('#t1answer').classList.add('hidden');
+  $('#t1summary').textContent = 'Your answer: ' + text;
+  startNotice();
+};
+
+/* ---------- TASK 2 : notice ---------- */
+let activeN = null, foundN = 0, wrongN = new Set(), badgeNo = 0;
+const isPhone = ()=>window.matchMedia('(max-width:819px)').matches;
+function renderList(post){
+  const row = document.querySelector('.prow[data-post="'+post+'"]');
+  const list = row.querySelector('.nlist');
+  const items = NOTICE[post];
+  const got = items.filter(i=>i.got).length;
+  list.innerHTML = '<h4><span>Find in this message</span><span>'+got+'/'+items.length+'</span></h4>' +
+    items.map(i=>{
+      if(i.got) return '<div class="nitem got"><span class="tick">✓</span> '+i.ru+'<span class="mean">'+i.mean+' · <a href="'+yg(i.hear)+'" target="_blank" rel="noopener">🔊 Hear it</a></span></div>';
+      const act = activeN===i ? ' active' : '';
+      const arr = activeN===i ? '<span class="arrow">'+(isPhone()?'↓ find it':'← find it')+'</span>' : '';
+      return '<button type="button" class="nitem'+act+'" data-k="'+i.k+'">'+i.ru+arr+'</button>';
+    }).join('') + '<div class="nfeed"></div>';
+  list.querySelectorAll('button.nitem').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); setActive(ALLN.find(x=>x.k===b.dataset.k)); });
+}
+function setActive(item){
+  activeN = item;
+  Object.keys(NOTICE).forEach(renderList);
+  const lb = $('#lookbar');
+  if(item){ lb.textContent = '🔎 Looking for: ' + item.ru + '  (' + (foundN+1) + '/' + ALLN.length + ')'; lb.classList.remove('hidden'); } else lb.classList.add('hidden');
+}
+function feedback(post, msg){ const f = document.querySelector('.prow[data-post="'+post+'"] .nlist .nfeed'); if(f) f.textContent = msg; }
+function startNotice(){
+  $('#t1card').classList.remove('joined');
+  $('#t2card').classList.remove('hidden');
+  $$('.prow[data-post]').forEach(r=>{ r.classList.add('noticing'); r.querySelector('.nlist').classList.remove('hidden'); });
+  setActive(NOTICE.p1[0]);
+  setTimeout(()=>{
+    $('#t2card').scrollIntoView({behavior:'smooth',block:'start'});
+    const first = document.querySelector('.nitem.active'); if(first) first.classList.add('pulse');
+  },50);
+  $$('.prow[data-post] .ptext').forEach(pt=>{
+    pt.addEventListener('click', e=>{
+      if(!activeN) return;
+      const post = pt.closest('.prow').dataset.post;
+      const span = e.target.closest('.ch');
+      if(span && span.dataset.k===activeN.k){
+        const it = activeN; it.got = true; foundN++;
+        span.classList.add('found');
+        span.insertAdjacentHTML('beforeend','<span class="badge">'+(++badgeNo)+'</span>');
+        scoreItem(!wrongN.has(it.k), it.en);
+        $('#t2count').textContent = foundN + '/' + ALLN.length;
+        const next = ALLN.find(x=>!x.got);
+        setActive(next||null);
+        if(!next) finishNotice();
+        return;
+      }
+      if(span && span.classList.contains('found')) return;
+      wrongN.add(activeN.k);
+      if(span){
+        const other = ALLN.find(x=>x.k===span.dataset.k);
+        feedback(post, "Not this one: that's '" + other.ru + "'. Try again.");
+      } else {
+        feedback(post, "Not quite. Look for the words that mean '" + activeN.ru + "'.");
+      }
+    });
+  });
+}
+function finishNotice(){
+  $('#t2done').textContent = 'Task 2 done: you found all ' + ALLN.length + ' expressions. Go on to Task 3 ↓';
+  const firstTry = ALLN.filter(i=>!wrongN.has(i.k)).length;
+  sendTask(2, 'Found ' + ALLN.length + '/' + ALLN.length + ', first try: ' + firstTry + '/' + ALLN.length + (wrongN.size ? '; harder: ' + ALLN.filter(i=>wrongN.has(i.k)).map(i=>i.en).join(', ') : ''));
+}
+window.addEventListener('resize', ()=>{ if(!$('#t2card').classList.contains('hidden')) Object.keys(NOTICE).forEach(renderList); });
+
+/* ---------- TASK 3 : flood ---------- */
+const FLOOD = [
+  {who:'Kamran', p:'The printer paper is late again. Third time this month 🙄', whoA:'Leyla', a:'Have you considered ordering it from a different supplier?', good:true, fb:'A new supplier can solve the problem.'},
+  {who:'Elnur', p:'Nobody reads my weekly emails. They are too long.', whoA:'Kamran', a:'Have you considered making them even longer?', good:false, fb:'Longer emails? Nobody will read them at all 😄'},
+  {who:'Leyla', p:"I'm always so tired after back-to-back meetings.", whoA:'Kamran', a:'Have you considered adding two more meetings in the evening?', good:false, fb:'More meetings = more tired.'},
+  {who:'Elnur', p:'People use Claude only like Google.', whoA:'Vasily F.', a:'Have you considered showing them real examples from our work?', good:true, fb:'Real examples show what it can do.'},
+  {who:'Aysel', p:"Our ads don't attract customers.", whoA:'Kamran', a:'Have you considered stopping all ads for a year?', good:false, fb:'No ads = even fewer customers.'},
+  {who:'Vasily F.', p:'The agent writes the report, but sometimes the numbers are wrong.', whoA:'Elnur', a:'Have you considered checking the numbers before you send it?', good:true, fb:'A quick check solves it.'}
+];
+$('#t3flood').innerHTML = FLOOD.map((d,i)=>'<div class="dlg" data-i="'+i+'"><div class="who">'+d.who+'</div><div>'+d.p+'</div>'+
+  '<div class="who" style="margin-top:6px">'+d.whoA+'</div><div>'+d.a+'</div>'+
+  '<div class="choices"><button type="button" class="choice" data-v="1">Good advice</button><button type="button" class="choice" data-v="0">Bad advice</button></div><p class="fb hidden"></p></div>').join('');
+$$('#t3flood .dlg').forEach(d=>d.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+  if(d.dataset.locked) return;
+  d.querySelectorAll('.choice').forEach(x=>x.classList.remove('picked')); b.classList.add('picked'); d.dataset.pick=b.dataset.v;
+}));
+function t3(mode){
+  let r = 0;
+  $$('#t3flood .dlg').forEach(d=>{
+    const q = FLOOD[+d.dataset.i], fb = d.querySelector('.fb');
+    const ok = mode==='check' && d.dataset.pick!==undefined && (d.dataset.pick==='1')===q.good;
+    d.dataset.locked = 1;
+    d.querySelectorAll('.choice').forEach(x=>{ x.disabled = true; x.classList.remove('picked');
+      if((x.dataset.v==='1')===q.good) x.classList.add('right'); else if(d.dataset.pick===x.dataset.v) x.classList.add('wrong'); });
+    fb.classList.remove('hidden'); fb.className = 'fb ' + (ok?'okc':'badc');
+    fb.textContent = (ok?'✓ ':'✗ ') + (q.good?'Good advice. ':'Bad advice. ') + q.fb;
+    scoreItem(ok, 'Advice ' + (+d.dataset.i+1) + ': ' + q.a); if(ok) r++;
+  });
+  $('#t3count').textContent = r + '/' + FLOOD.length;
+  $('#t3check').disabled = $('#t3show').disabled = true;
+  t3state = r;
+  $('#t3notice').classList.remove('hidden');
+}
+let t3state = 0;
+$('#t3check').onclick = ()=>t3('check');
+$('#t3show').onclick = ()=>t3('show');
+const NQ = [['a verb in the past, like ordered or showed',0],['a verb with -ing, like ordering or showing',1],['a noun, like the price or the supplier',0]];
+$('#t3nq').innerHTML = NQ.map((o,i)=>'<button type="button" class="choice" data-i="'+i+'">'+o[0]+'</button>').join('');
+$$('#t3nq .choice').forEach(b=>b.onclick=()=>{
+  if($('#t3nq').dataset.locked) return; $('#t3nq').dataset.locked = 1;
+  const ok = NQ[+b.dataset.i][1]===1;
+  $$('#t3nq .choice').forEach(x=>{ x.disabled = true; if(NQ[+x.dataset.i][1]) x.classList.add('right'); });
+  if(!ok) b.classList.add('wrong');
+  $('#t3nfb').className = 'fb ' + (ok?'okc':'badc');
+  $('#t3nfb').innerHTML = (ok?'✓ ':'✗ ') + 'Have you considered + <b>-ing</b>: ordering, making, adding, showing, stopping, checking. <a class="hear" href="'+yg('have you considered')+'" target="_blank" rel="noopener">🔊 Hear it</a>';
+  scoreItem(ok, 'Have you considered + -ing');
+  sendTask(3, 'Good/bad advice: ' + t3state + '/' + FLOOD.length + '; after considered: ' + (ok?'-ing ✓':'✗'));
+});
+
+/* ---------- TASK 4A : translate advice ---------- */
+const T4A = [
+  {ru:'Вы не думали нанять фрилансера?', model:'Have you considered hiring a freelancer?', keys:[/have you considered (hiring|getting|finding|employing)\b/i]},
+  {ru:'А ты не думал поговорить с ним напрямую?', model:'Have you considered talking to him directly?', keys:[/have you considered (talking|speaking)\b/i]},
+  {ru:'Вы не рассматривали вариант работать из дома по пятницам?', model:'Have you considered working from home on Fridays?', keys:[/have you considered working\b/i]},
+  {ru:'А вы не думали поднять цены?', model:'Have you considered raising prices?', keys:[/have you considered (raising|increasing|putting up)\b/i]},
+  {ru:'Ты не думал перенести встречу на понедельник?', model:'Have you considered moving the meeting to Monday?', keys:[/have you considered (moving|rescheduling|changing)\b/i]},
+  {ru:'Вы не думали попросить Claude написать этот отчёт?', model:'Have you considered asking Claude to write this report?', keys:[/have you considered asking\b/i]}
+];
+const fl = s => s.split(' ').map(w=>w.replace(/[A-Za-z]+/g, m=>m[0]+'…')).join(' ');
+$('#t4tr').innerHTML = T4A.map((q,qi)=>'<div class="tr" data-q="'+qi+'"><div class="ru">'+(qi+1)+'. '+q.ru+'</div><textarea rows="2"></textarea>'+
+  '<button type="button" class="linkbtn fl">First letters</button><div class="firstl hidden">'+fl(q.model)+'</div><p class="fb hidden"></p></div>').join('');
+$$('#t4tr .fl').forEach(b=>b.onclick=()=>{ b.nextElementSibling.classList.remove('hidden'); b.closest('.tr').dataset.hint='1'; });
+$$('#t4tr textarea').forEach((ta,i)=>{ ta.id='tr4_'+i; ta.insertAdjacentHTML('afterend','<div class="hint hidden" data-for="tr4_'+i+'"></div>'); });
+let t4trText = '', t4advText = '';
+function send4(){ sendTask(4, [t4trText, t4advText ? 'Advice to Aysel: ' + t4advText : ''].filter(Boolean).join('\n')); }
+$('#t4trcheck').onclick = ()=>{
+  let r = 0; const lines = [];
+  $$('#t4tr .tr').forEach(d=>{
+    const q = T4A[+d.dataset.q], ta = d.querySelector('textarea'), fb = d.querySelector('.fb'), txt = ta.value.trim();
+    const ok = !!txt && q.keys.every(k=>k.test(txt));
+    ta.disabled = true; ta.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)';
+    fb.classList.remove('hidden'); fb.className = 'fb ' + (ok?'okc':'badc');
+    fb.textContent = (ok ? '✓ Model: ' : '✗ Compare with the model: ') + q.model;
+    scoreItem(ok, q.model); if(ok) r++;
+    lines.push((d.dataset.hint?'[hint] ':'') + (txt||'—'));
+  });
+  $('#t4trcount').textContent = r + '/' + T4A.length; $('#t4trcheck').disabled = true;
+  t4trText = 'Translate advice: ' + r + '/' + T4A.length + ' | ' + lines.map((l,i)=>(i+1)+') '+l).join(' / ');
+  send4();
+};
+
+/* ---------- live hints ---------- */
+function hintFor(text){
+  const m = text.match(/considered\s+([a-z']+)/i);
+  if(m && !/ing$/i.test(m[1]) && !/^(the|a|an|my|our|your|it|this|that|all|how|what|who)$/i.test(m[1])) return 'After Have you considered, use the -ing form: Have you considered asking…?';
+  if(/discuss\s+about\b/i.test(text)) return 'Discuss + the topic, with nothing in between: we can discuss the plan.';
+  if(/\badvices\b/i.test(text)) return 'Advice has no plural: some advice, a piece of advice.';
+  return '';
+}
+function wireHint(id){
+  const ta = document.getElementById(id), h = document.querySelector('.hint[data-for="'+id+'"]');
+  if(!ta || !h) return;
+  ta.addEventListener('input', ()=>{ const m = hintFor(ta.value); h.textContent = m ? '💡 ' + m : ''; h.classList.toggle('hidden', !m); });
+}
+
+/* ---------- TASK 4 : soft advice ---------- */
+wireHint('adv'); T4A.forEach((q,i)=>wireHint('tr4_'+i));
+$('#t4send').onclick = ()=>{
+  const t = $('#adv').value.trim();
+  if(t.split(/\s+/).length < 4){ $('#t4fb').className='fb'; $('#t4fb').textContent = 'Write a full sentence, please.'; return; }
+  $('#t4fb').className = 'fb okc'; $('#t4fb').textContent = '✓ Sent! Compare with the model:';
+  $('#t4model').classList.remove('hidden');
+  t4advText = t; send4();
+};
+
+/* ---------- TASK 5 : deadlines + gaps ---------- */
+const OPTS_B = ['on that day or earlier','only on that day'];
+const T5A = [
+  {line:"I'll send the report by Friday.", ans:0, fb:'by Friday = Friday at the latest, earlier is fine.', label:'by Friday = on Friday or earlier'},
+  {line:'The workshop is on Friday.', ans:1, fb:'on Friday = that day.', label:'on Friday = that day'},
+  {line:'We need a new supplier by the end of the month.', ans:0, fb:'by the end of the month = before it ends.', label:'by the end of the month'},
+  {line:'My visa appointment is on Wednesday.', ans:1, fb:'on Wednesday = that day.', label:'on Wednesday = that day'},
+  {line:"I'm supposed to get my visa by Friday.", ans:0, fb:'By Friday: Thursday is fine too.', label:"I'm supposed to get my visa by Friday"},
+  {line:'Anthropic will check our documents by Wednesday.', ans:0, fb:'by Wednesday = Wednesday at the latest.', label:'by Wednesday = at the latest'}
+];
+$('#t5a').innerHTML = T5A.map((q,qi)=>'<div class="si"><div class="line">'+(qi+1)+'. '+q.line+'</div><select data-i="'+qi+'"><option value="">choose…</option>'+
+  OPTS_B.map((t,oi)=>'<option value="'+oi+'">'+t+'</option>').join('')+'</select><p class="fb hidden"></p></div>').join('');
+const BANK = ['a waste of time',"wasn't as hard as I thought",'back-to-back meetings','What do I need to do','automated','according to my instructions','attract customers','by Friday','unblocked our account','proved that',"our performance hasn't increased"];
+const GTEXT = 'Hi Elnur,<br>Thanks for the workshop! Before it, I thought Claude was {0}, but it {1}.<br>I have {2} on Mondays, so I asked Vasily: "{3} to save time?"<br>Now my meeting notes are {4}: Claude writes them {5}.<br>Next step: sales. We want to {6} in Ganja too. I\'ll send you a plan {7}.<br>P.S. Anthropic {8} last month, after we {9} the company is registered in Azerbaijan. Honestly, {10} yet, but it\'s only the first week 🙂<br>Leyla';
+const bankOrder = [6,2,9,0,4,10,1,7,3,8,5];
+$('#t5b').innerHTML = GTEXT.replace(/\{(\d+)\}/g,(m,n)=>'<select class="gap" data-g="'+n+'"><option value="">…</option>'+bankOrder.map(i=>'<option value="'+i+'">'+BANK[i]+'</option>').join('')+'</select>');
+function t5(mode){
+  let r = 0;
+  $$('#t5a select').forEach(sel=>{
+    const q = T5A[+sel.dataset.i], fb = sel.parentNode.querySelector('.fb');
+    const ok = mode==='check' && sel.value!=='' && +sel.value===q.ans;
+    if(!ok) sel.value = String(q.ans);
+    sel.classList.add(ok?'right':'wrong'); sel.disabled = true;
+    fb.classList.remove('hidden'); fb.className = 'fb ' + (ok?'okc':'badc');
+    fb.textContent = (ok?'✓ ':'✗ The answer is: ' + OPTS_B[q.ans] + '. ') + q.fb;
+    scoreItem(ok, q.label); if(ok) r++;
+  });
+  let g = 0; const wrongG = [];
+  $$('#t5b select').forEach(sel=>{
+    const n = +sel.dataset.g, ok = mode==='check' && sel.value!=='' && +sel.value===n;
+    if(!ok){ sel.value = String(n); wrongG.push(BANK[n]); }
+    sel.classList.add(ok?'right':'wrong'); sel.disabled = true;
+    scoreItem(ok, BANK[n]); if(ok) g++;
+  });
+  $('#t5count').textContent = (r+g) + '/' + (T5A.length + BANK.length);
+  $('#t5fb').className = 'fb'; $('#t5fb').textContent = wrongG.length ? 'Look again at: ' + wrongG.join(', ') : '✓ All the gaps are right!';
+  $('#t5check').disabled = $('#t5show').disabled = true;
+  sendTask(5, 'Deadlines: ' + r + '/' + T5A.length + '; email gaps: ' + g + '/' + BANK.length + (wrongG.length ? '; missed: ' + wrongG.join(', ') : ''));
+}
+$('#t5check').onclick = ()=>t5('check');
+$('#t5show').onclick = ()=>t5('show');
+
+/* ---------- TASK 6 : make it yours ---------- */
+const T6 = [
+  {q:"Something at your work that's a waste of time. Why?", model:'Long calls with no agenda are a waste of time: we talk for an hour and decide nothing.'},
+  {q:"Something that wasn't as hard as you thought.", model:"The Anthropic verification wasn't as hard as I thought: it took two days."},
+  {q:'Something at work you could automate. How?', model:'Our weekly report is automated now: an agent writes it according to my instructions.'},
+  {q:'What does your company do to attract customers?', model:'We post on LinkedIn and run ads to attract customers in Baku.'},
+  {q:'Something you need to do by Friday.', model:'I need to get my visa by Friday.'},
+  {q:'Your colleague has back-to-back meetings every day and no time for lunch. Give him soft advice.', model:'Have you considered moving some meetings to Thursday? Or have you considered making them 25 minutes, not 30?'}
+];
+$('#t6qs').innerHTML = T6.map((q,i)=>'<div class="starter">'+(i+1)+'. '+q.q+'</div><textarea id="m'+i+'" rows="2"></textarea><div class="hint hidden" data-for="m'+i+'"></div><div class="model hidden m6">'+q.model+'</div>').join('');
+T6.forEach((q,i)=>wireHint('m'+i));
+$('#t6done').onclick = ()=>{
+  $$('#t6qs .m6').forEach(m=>m.classList.remove('hidden'));
+  sendTask(6, T6.map((q,i)=>(i+1)+') '+document.getElementById('m'+i).value.trim()).join('\n'));
+  $('#t6done').textContent = 'Saved ✓ (you can edit and save again)';
+};
+
+/* ---------- TASK 7 : translation ---------- */
+const T4 = [
+  {ru:'Вы не думали провести воркшоп для команды?', model:'Have you considered running a workshop for the team?', keys:[/have you considered \w+ing/i], label:'Have you considered running…?'},
+  {ru:'Я подготовлю его к пятнице.', model:"I'll prepare it by Friday.", keys:[/\bby friday\b/i], label:'by Friday'},
+  {ru:'Это было не так сложно, как я думал.', model:"It wasn't as hard as I thought.", keys:[/as (hard|difficult) as i (thought|expected)/i], label:"It wasn't as hard as I thought"},
+  {ru:'Наша производительность не выросла.', model:"Our performance hasn't increased.", keys:[/performance (hasn't|has not) (increased|improved|gone up)/i], label:"our performance hasn't increased"},
+  {ru:'У меня сегодня встречи одна за другой.', model:'I have back-to-back meetings today.', keys:[/back[- ]to[- ]back meetings/i], label:'back-to-back meetings'},
+  {ru:'Это может быть пустой тратой времени.', model:'It could be a waste of time.', keys:[/a (complete |total )?waste of time/i], label:'a waste of time'},
+  {ru:'Что мне нужно сделать?', model:'What do I need to do?', keys:[/what do i need to do/i], label:'What do I need to do?'},
+  {ru:'Anthropic запросил верификацию, и нам пришлось доказать, что компания зарегистрирована в Азербайджане.', model:'Anthropic requested verification, and we had to prove that the company is registered in Azerbaijan.', keys:[/requested (a )?verification/i,/prove that/i], label:'requested verification / prove that'},
+  {ru:'Вчера они разблокировали наш аккаунт.', model:'They unblocked our account yesterday.', keys:[/unblocked (our|the) account/i], label:'unblocked our account'},
+  {ru:'Мой еженедельный отчёт теперь автоматизирован: агент пишет его по моим инструкциям.', model:'My weekly report is automated now: an agent writes it according to my instructions.', keys:[/automated/i,/according to my instructions/i], label:'automated / according to my instructions'},
+  {ru:'Как нам привлечь больше клиентов?', model:'How can we attract more customers?', keys:[/attract (more )?(customers|clients)/i], label:'attract customers'},
+  {ru:'Вы не думали сменить поставщика?', model:'Have you considered changing your supplier?', keys:[/have you considered changing (your|the) supplier/i], label:'Have you considered changing your supplier?'}
+];
+const firstLetters = s => s.split(' ').map(w=>w.replace(/[A-Za-z]+/g, m=>m[0]+'…')).join(' ');
+$('#t7qs').innerHTML = T4.map((q,qi)=>'<div class="tr" data-q="'+qi+'"><div class="ru">'+(qi+1)+'. '+q.ru+'</div>'+
+  '<textarea rows="2"></textarea>'+
+  '<button type="button" class="linkbtn fl">First letters</button><div class="firstl hidden">'+firstLetters(q.model)+'</div>'+
+  '<p class="fb hidden"></p></div>').join('');
+$$('#t7qs .fl').forEach(b=>b.onclick=()=>{ b.nextElementSibling.classList.remove('hidden'); b.closest('.tr').dataset.hint='1'; });
+$('#t7check').onclick = ()=>{
+  let r = 0; const lines = [];
+  $$('#t7qs .tr').forEach(d=>{
+    const q = T4[+d.dataset.q], ta = d.querySelector('textarea'), fb = d.querySelector('.fb');
+    const txt = ta.value.trim();
+    const ok = txt && q.keys.every(k=>k.test(txt));
+    ta.disabled = true;
+    ta.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)';
+    fb.classList.remove('hidden');
+    fb.className = 'fb ' + (ok?'okc':'badc');
+    fb.textContent = (ok ? '✓ The key phrase is there. Model: ' : '✗ Compare with the model: ') + q.model;
+    scoreItem(ok, q.label); if(ok) r++;
+    lines.push((d.dataset.hint?'[hint] ':'') + (txt||'—'));
+  });
+  $('#t7count').textContent = r + '/' + T4.length;
+  $('#t7check').disabled = true;
+  sendTask(7, 'Key phrases: ' + r + '/' + T4.length + ' | ' + lines.map((l,i)=>(i+1)+') '+l).join(' / '));
+};
+
+/* ---------- TASK 8 : reply ---------- */
+wireHint('upd');
+const wcount = s => (s.trim().match(/\S+/g)||[]).length;
+$('#upd').addEventListener('input', ()=>$('#wc').textContent = wcount($('#upd').value));
+$('#t8post').onclick = ()=>{
+  const txt = $('#upd').value.trim();
+  if(wcount(txt) < 25){ $('#t8fb').className='fb'; $('#t8fb').textContent = 'A bit more, please: aim for 60–100 words.'; return; }
+  const esc = txt.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  $('#myReplySlot').innerHTML = '<div class="prow"><div class="post reply"><div class="meta"><b>Vasily F.</b> · just now</div><div style="white-space:pre-wrap">'+esc+
+    '</div></div></div><div class="prow"><div class="post reply"><div class="meta"><b>Elnur</b> · just now</div><div>OK, you convinced me 🙌 Send me the plan by Thursday.</div></div></div>';
+  $('#t8fb').className = 'fb okc';
+  $('#t8fb').innerHTML = '✓ Posted! <a href="#myReplySlot">See it in the chat</a>.';
+  $('#t8modelBtn').classList.remove('hidden');
+  sendTask(8, txt);
+};
+$('#t8modelBtn').onclick = ()=>$('#t8model').classList.remove('hidden');
+
+/* ---------- finish ---------- */
+function updateFinish(){
+  $('#finalScore').textContent = score.total ? (score.right + ' of ' + score.total + ' right first time') : '—';
+  const m = Array.from(missed);
+  $('#missedWrap').innerHTML = m.length ? '<p><b>Worth another look:</b></p><ul>' + m.map(x=>'<li>'+x+'</li>').join('') + '</ul>' : '';
+  const name = $('#sname').value.trim() || STUDENT;
+  const lines = [
+    'Homework 09.12 · consider · ' + name,
+    'Score: ' + score.right + '/' + score.total + ' right first time',
+    taskTexts[1] ? 'Task 1: ' + taskTexts[1] : '',
+    taskTexts[4] ? '\nMy advice to Aysel: ' + taskTexts[4] : '',
+    taskTexts[6] ? '\nMake it yours:\n' + taskTexts[6] : '',
+    taskTexts[8] ? '\nMy reply to Elnur:\n' + taskTexts[8] : '',
+    m.length ? '\nWorth another look: ' + m.join('; ') : ''
+  ].filter(Boolean);
+  $('#msgbox').textContent = lines.join('\n');
+}
+$('#sname').addEventListener('input', updateFinish);
+$('#copyBtn').onclick = ()=>{
+  const t = $('#msgbox').textContent;
+  const done = ()=>{ $('#copied').textContent = 'Copied! Paste it into Telegram.'; };
+  try{ navigator.clipboard.writeText(t).then(done, fallback); }catch(e){ fallback(); }
+  function fallback(){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
+};
+updateFinish();
+</script>
+</body>
+</html>
