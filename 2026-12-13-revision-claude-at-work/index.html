@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revision: Claude at work</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2530;--soft:#5d6775;--line:#e2dccf;--sel:#2f6fa8;--selbg:#e4eef8;--ok:#1f8a4c;--okbg:#e3f4ea;--bad:#c4372d;--badbg:#fbe6e3;--accent:#b8642a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.top b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:4px}
+.nav span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#3a4452;color:#c9d2dd}
+.nav span.on{background:#fff;color:var(--ink);font-weight:700}
+.nav span.done{background:var(--accent);color:#fff}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px;margin:8px 0 4px}
+.goal{color:var(--soft);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;scroll-margin-top:60px}
+.card h2{margin:0 0 4px;font-size:19px}
+.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.how{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.count{font-size:14px;color:var(--soft)}
+/* match */
+.set{margin:14px 0 6px}
+.set h3{font-size:14px;margin:0 0 8px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col{display:flex;flex-direction:column;gap:6px}
+.tile{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;min-height:44px;font-size:15px;color:var(--ink)}
+.tile.en{font-weight:600}
+.tile.sel{border-color:var(--sel);background:var(--selbg);box-shadow:0 0 0 2px var(--sel) inset}
+.tile.ok{border-color:var(--ok);background:var(--okbg);cursor:default}
+.fit{border-top:1px dashed var(--line);padding:12px 0}
+.fit p{margin:0 0 8px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.tile.badflash{border-color:var(--bad);background:var(--badbg)}
+.tile .hear{display:block;font-size:12px;font-weight:400;margin-top:2px}
+a{color:var(--sel)}
+.fb{font-size:14px;min-height:21px;margin-top:8px;color:var(--soft)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px;background:#eef1f4;border-radius:12px;padding:12px}
+.msg{max-width:92%;background:#fff;border-radius:12px;padding:8px 11px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.msg.me{align-self:flex-end;background:#dcebf8}
+.who{font-size:12px;font-weight:700;color:var(--soft)}
+.call .msg{max-width:100%}
+select{font:inherit;font-size:15px;border:1px solid var(--sel);border-radius:8px;padding:3px 4px;margin:2px 0;max-width:100%;background:#fff;color:var(--ink)}
+select.ok{border-color:var(--ok);background:var(--okbg)}
+select.bad{border-color:var(--bad);background:var(--badbg)}
+.note{display:block;font-size:13px;margin-top:3px}
+.note:empty{display:none}
+.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}
+.bank{position:sticky;top:var(--topH,44px);z-index:4;background:var(--card);margin:0 -16px 10px;padding:8px 16px;border-bottom:1px solid var(--line);box-shadow:0 4px 8px -6px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:6px;max-height:38vh;overflow-y:auto}
+.bank:empty{display:none}
+.chip{border:1px solid var(--sel);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:14px;min-height:34px;touch-action:manipulation}
+.chip.sel{background:var(--sel);color:#fff}
+.chip.dragging{opacity:.4}
+.gap{display:inline-block;min-width:96px;min-height:30px;margin:1px 2px;padding:2px 8px;border:1px dashed var(--sel);background:var(--selbg);border-radius:6px;font:inherit;font-size:15px;color:var(--ink);vertical-align:baseline;text-align:left}
+.gap.filled{border-style:solid;background:#fff;font-weight:600}
+.gap.over{background:#c9dcf0}
+.gap.ok{border:1px solid var(--ok);background:var(--okbg)}
+.gap.bad{border:1px solid var(--bad);background:var(--badbg)}
+.gap:disabled{cursor:default}
+textarea{width:100%;min-height:130px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea:focus,select:focus,.tile:focus-visible,.btn:focus-visible{outline:3px solid var(--sel);outline-offset:1px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--sel);font-weight:600}
+.model{background:#f1f5f9;border-radius:10px;padding:10px;margin-top:8px}
+.big{font-size:22px;font-weight:700}
+ul.miss{margin:6px 0;padding-left:20px}
+input[type=text]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;max-width:320px}
+pre{white-space:pre-wrap;background:#f1f5f9;border-radius:10px;padding:10px;font:inherit;font-size:14px}
+@media (max-width:480px){.nav span{width:24px;height:24px}.top b{font-size:14px}.tile{font-size:14px;padding:7px 8px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="top"><b>Revision · Claude at work</b><div class="nav" id="nav"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>✓</span></div></div>
+<main>
+<h1>Revision: Claude at work</h1>
+<p class="goal">This homework brings back 19 expressions from our lessons on 3 and 9 December. By the end you can use all 19 accurately: the right meaning, the right words around them, and the right situation. About 15 minutes.</p>
+
+<section class="card" id="s1">
+  <div class="lab">Task 1 · Remember the meaning</div>
+  <h2>Match each meaning to its expression</h2>
+  <p class="how">Tap a Russian meaning on the left, then tap the English expression on the right. When a pair is right, you can tap "Hear it" to hear the expression in real speech.</p>
+  <div id="sets"></div>
+  <div class="fb" id="fb1"></div>
+  <div class="row"><span class="count" id="c1"></span><button class="btn hidden" id="go2">Go to Task 2</button></div>
+</section>
+
+<section class="card hidden" id="sF">
+  <div class="lab">Task 2 · Which phrase fits?</div>
+  <h2>Read the situation and choose the phrase</h2>
+  <p class="how">You have one try for each situation: once you tap, you can't change your answer.</p>
+  <div id="fitBox"></div>
+  <div class="row"><span class="count" id="cF"></span><button class="btn hidden" id="goF">Go to Task 3</button></div>
+</section>
+
+<section class="card hidden" id="s2">
+  <div class="lab">Task 3 · Team chat</div>
+  <h2>Anthropic, verification and a workshop</h2>
+  <p class="how">Read the team chat and put each expression into the right gap: tap an expression, then tap a gap (on a computer you can also drag it). Tap a filled gap to take the expression back. Each expression fits one gap only.</p>
+  <div class="bank" id="bankA"></div>
+  <div class="chat" id="chatA"></div>
+  <div class="row"><button class="btn" id="chk2">Check my answers</button><button class="btn ghost" id="show2">Show answers</button><span class="count" id="c2"></span></div>
+  <div class="row"><button class="btn hidden" id="go3">Go to Task 4</button></div>
+</section>
+
+<section class="card hidden" id="s3">
+  <div class="lab">Task 4 · A call with a supplier</div>
+  <h2>Laptops for a growing company</h2>
+  <p class="how">You're on a Zoom call with Kamran, who sells laptops. Choose the right expression for each gap.</p>
+  <div class="chat call" id="chatB"></div>
+  <div class="row"><button class="btn" id="chk3">Check my answers</button><button class="btn ghost" id="show3">Show answers</button><span class="count" id="c3"></span></div>
+  <div class="row"><button class="btn hidden" id="go4">Go to Task 5</button></div>
+</section>
+
+<section class="card hidden" id="s4">
+  <div class="lab">Task 5 · Your turn</div>
+  <h2>Answer Rashad</h2>
+  <p class="how">Rashad still thinks Claude is a waste of time and money. Write a reply in the team chat (3–5 short lines): what Claude already does for you, and one idea for Rashad's team. The expressions are in the texts above if you need them. In our next lesson you'll tell me about it out loud.</p>
+  <textarea id="reply" placeholder="Rashad, I see your point, but…"></textarea>
+  <details><summary>See a model answer</summary><div class="model">Rashad, I see your point: our performance hasn't increased much yet. But my weekly report is automated now, and the agent writes it according to my instructions. It saves me a lot of time. If not Claude, what's the alternative? Have you considered trying it on one small task first, like an ad for Baku?</div></details>
+  <div class="row"><button class="btn" id="post4">Post it in the chat</button></div>
+  <div class="chat hidden" id="chatC" style="margin-top:12px"></div>
+  <div class="row"><button class="btn hidden" id="go5">Finish</button></div>
+</section>
+
+<section class="card hidden" id="s5">
+  <div class="lab">Finish</div>
+  <h2>Well done!</h2>
+  <p><span class="big" id="score"></span> right first time.</p>
+  <div id="missWrap"></div>
+  <p class="how">Your answers have been saved for your teacher. If you want, copy the message below and send it in Telegram as well.</p>
+  <label>Your name<br><input type="text" id="name" value="Vasily Fedyanin"></label>
+  <pre id="tmsg"></pre>
+  <div class="row"><button class="btn" id="copy">Copy</button><span class="count" id="copied"></span></div>
+  <p class="how">Extra (optional, 3 minutes): open your Knowt set and do a quick speed round of your older cards.</p>
+</section>
+</main>
+
+<script>
+const SHEET_URL='https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK='2026-12-13-revision-claude-at-work',LESSON_DATE='2026-12-13';
+const attempt=Math.random().toString(36).slice(2,10);
+const $=id=>document.getElementById(id);
+const yg=q=>'https://youglish.com/pronounce/'+encodeURIComponent(q)+'/english';
+let sendQueue=Promise.resolve();
+function send(task,text){
+  const body=JSON.stringify({attempt,student:$('name').value||'Vasily Fedyanin',homework:HOMEWORK,lessonDate:LESSON_DATE,task,text,total:totalText(),missed:uniqMissed().join('; ')});
+  const post=()=>fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+  sendQueue=sendQueue.then(()=>post().catch(()=>new Promise(r=>setTimeout(r,1500)).then(post)).catch(e=>console.error(e)));
+}
+let right=0,total=0;const missed=[];
+const totalText=()=>`${right} of ${total}`;
+const mkey=x=>x.toLowerCase().replace(/claude|…|-ing|[^a-z']/g,'');
+const uniqMissed=()=>{const seen=new Set();return missed.filter(x=>{const k=mkey(x);if(seen.has(k))return false;seen.add(k);return true})};
+function step(n){const s=$('nav').children;for(let i=0;i<s.length;i++){s[i].className=i<n-1?'done':i===n-1?'on':''}}
+function reveal(id){$(id).classList.remove('hidden');setTimeout(()=>$(id).scrollIntoView({block:'start'}),50)}
+
+/* ---------- Task 1: matching ---------- */
+const SETS=[
+ {title:'Group 1',items:[
+  ['unblocked our account','разблокировали наш аккаунт','unblocked'],
+  ['requested verification','запросили верификацию','requested verification'],
+  ['prove that …','доказать, что …','prove that'],
+  ["It wasn't as hard as I thought",'это было не так сложно, как я думал',"it wasn't as hard as I thought"],
+  ["Sorry, I didn't catch that",'извини, я не расслышал',"I didn't catch that"]]},
+ {title:'Group 2',items:[
+  ['… is automated','… автоматизирован','is automated'],
+  ['according to my instructions','по моим инструкциям','according to my instructions'],
+  ["our performance hasn't increased",'наша производительность не выросла',"hasn't increased"],
+  ["It doesn't bother me",'меня это не напрягает',"it doesn't bother me"],
+  ['Read the fine print','прочитай мелкий шрифт','read the fine print']]}
+];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let selRu=null,matched=0,tries={},firstOk=0;const N1=SETS.reduce((s,x)=>s+x.items.length,0);
+SETS.forEach(set=>{
+  const wrap=document.createElement('div');wrap.className='set';
+  wrap.innerHTML=`<h3>${set.title}</h3>`;
+  const cols=document.createElement('div');cols.className='cols';
+  const L=document.createElement('div');L.className='col';const R=document.createElement('div');R.className='col';
+  shuffle(set.items).forEach(it=>{const b=document.createElement('button');b.className='tile ru';b.textContent=it[1];b.dataset.k=it[0];b.onclick=()=>pickRu(b);L.append(b)});
+  shuffle(set.items).forEach(it=>{const b=document.createElement('button');b.className='tile en';b.textContent=it[0];b.dataset.k=it[0];b.onclick=()=>pickEn(b,it);R.append(b)});
+  cols.append(L,R);wrap.append(cols);$('sets').append(wrap);
+});
+function pickRu(b){if(b.classList.contains('ok'))return;if(selRu)selRu.classList.remove('sel');selRu=b;b.classList.add('sel');$('fb1').textContent='Now tap the English expression.'}
+function pickEn(b,it){
+  if(b.classList.contains('ok'))return;
+  if(!selRu){$('fb1').textContent='First tap a Russian meaning on the left.';return}
+  const k=selRu.dataset.k;
+  if(b.dataset.k===k){
+    selRu.classList.remove('sel');selRu.classList.add('ok');b.classList.add('ok');
+    const a=document.createElement('a');a.className='hear';a.href=yg(it[2]);a.target='_blank';a.rel='noopener';a.textContent='🔊 Hear it';
+    a.onclick=e=>e.stopPropagation();b.append(a);
+    if(!tries[k]){firstOk++}
+    matched++;$('fb1').textContent='Right!';selRu=null;
+    $('c1').textContent=`${matched} / ${N1} matched`;
+    if(matched===N1){finish1()}
+  }else{
+    if(!tries[k]){tries[k]=1}
+    b.classList.add('badflash');setTimeout(()=>b.classList.remove('badflash'),700);
+    $('fb1').textContent='Not this pair. Try again.';
+  }
+}
+$('c1').textContent=`0 / ${N1} matched`;
+function finish1(){
+  const miss=Object.keys(tries);miss.forEach(m=>missed.push(m));
+  right+=firstOk;total+=N1;
+  $('fb1').textContent=`All matched! ${firstOk} of ${N1} right first time.`;
+  send(1,`Match: ${firstOk}/${N1} first try. Missed: ${miss.join('; ')||'—'}`);
+  $('go2').classList.remove('hidden');
+}
+
+/* ---------- Task 2: which phrase fits ---------- */
+const FIT=[
+ ['Your colleague Leyla has meetings from 9 to 5 today, one after another, with no break at all. What can you say about her day?',['She has back-to-back meetings today.','She has a wide range of laptops.','She wants to attract customers.'],0,'One meeting right after another.','back-to-back meetings'],
+ ['Rashad spent three hours on a report, and then nobody read it. How does he feel about those three hours?',['He has to finish it by Friday.','It was a waste of time.','He had back-to-back meetings.'],1,'Time spent for nothing.','a waste of time'],
+ ['A shop in Baku sells more than 200 different laptops, for every budget. What can you say about the shop?',['You need to go there by Friday.',"It's a waste of time to go there.","There's a wide range of laptops there."],2,'Many different things to choose from.','a wide range of'],
+ ['Your manager needs your workshop plan this week. Thursday is fine, but Saturday is too late. What does he say?',['I need it by Friday.','It was a waste of time.',"In three years we'll have a new office."],0,'A deadline: not later than Friday.','by Friday'],
+ ['You want to start using a new AI tool, and you ask a colleague about the first steps. What do you say?',['Have you considered using it?','What do I need to do to start?',"If not Claude, what's the alternative?"],1,'You ask about the steps you have to take.','what do I need to do'],
+ ['Your friend is tired of his job. You gently suggest that he could look for a new one. What do you say?',['What do I need to do to find a job?',"In three years we'll have a new office.",'Have you considered looking for a new one?'],2,'A soft suggestion: Have you considered + -ing?','have you considered'],
+ ['Your company pays for ads in Baku, but no new clients come. What\'s the problem?',["The ads don't attract customers.",'We need new ads by Friday.','We have back-to-back meetings about it.'],0,'Ads exist to bring in new clients, and these don\'t.','attract customers'],
+ ['Your boss says: "Let\'s stop paying for Claude." You want to know what tool the team will use instead. What do you ask?',['What do I need to do?',"If not Claude, what's the alternative?",'Have you considered using it?'],1,'You ask what you could use instead.',"what's the alternative"],
+ ['Your company is small now, but you\'re sure that by 2029 there will be an office in Dubai. What do you say?',["We'll open it by Friday.","In three years we'll have an office in Dubai.","There's a wide range of offices in Dubai."],1,'A plan for the future: three years from now.','in three years']
+];
+let fitDone=0,fitOk=0;
+const FITLAB=['back-to-back meetings','a waste of time','a wide range of','by Friday','What do I need to do','Have you considered','attract customers',"If not Claude, what's the alternative?","In three years we'll have"];
+FIT.forEach(([sit,opts,ci,why,yq],qi)=>{
+  const correct=opts[ci];
+  const d=document.createElement('div');d.className='fit';
+  d.innerHTML=`<p><b>${qi+1}.</b> ${sit}</p>`;
+  const o=document.createElement('div');o.className='opts';const fb=document.createElement('div');fb.className='fb';
+  opts.forEach(t=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{
+    if(d.dataset.done)return;d.dataset.done=1;
+    const all=[...o.children],good=all.find(x=>x.textContent===correct);
+    good.classList.add('ok');
+    if(t===correct){fitOk++;fb.textContent='✓ '+why}
+    else{b.classList.add('bad');fb.textContent=`✗ The right one is: ${correct} ${why}`;missed.push(FITLAB[qi])}
+    const a=document.createElement('a');a.href=yg(yq);a.target='_blank';a.rel='noopener';a.textContent=' 🔊 Hear it';fb.append(a);
+    fitDone++;$('cF').textContent=`${fitOk} / ${fitDone} right`;
+    if(fitDone===FIT.length){right+=fitOk;total+=FIT.length;send(2,`Which phrase fits: ${fitOk}/${FIT.length}`);$('goF').classList.remove('hidden')}
+  };o.append(b)});
+  d.append(o,fb);$('fitBox').append(d);
+});
+$('goF').onclick=()=>{$('goF').classList.add('hidden');step(3);reveal('s2')};
+$('go2').onclick=()=>{$('go2').classList.add('hidden');step(2);reveal('sF')};
+
+/* ---------- Tasks 2-3: gap-fills ---------- */
+const A={bank:['unblocked our account','requested verification','prove that',"It wasn't as hard as I thought","our performance hasn't increased",'a waste of time','is automated','according to my instructions','back-to-back meetings','What do I need to do','Have you considered','by Friday','attract customers'],
+ lines:[
+ ['Vasily',true,'Good news, everyone: we can use Claude again! Anthropic has finally {0}. 🎉'],
+ ['Leyla',false,'Finally! Why was it blocked?'],
+ ['Vasily',true,'Last week they {1}: they wanted to see our company documents. We had to {2} our company is really registered in Azerbaijan.'],
+ ['Leyla',false,'Sounds like a lot of paperwork. Was it difficult?'],
+ ['Vasily',true,'{3}. I was ready for weeks of emails, but it only took two days.'],
+ ['Rashad',false,'OK, but honestly? We pay for Claude every month, and {4}. We do the same amount of work as before.'],
+ ['Rashad',false,"For me it's {5} and money. Nothing has changed."],
+ ['Vasily',true,"I see your point. But look: my weekly report {6} now. I don't write it myself anymore. An agent writes it {7}: I told it what to include, and it does exactly that."],
+ ['Rashad',false,"I'd love to try, but I have {8} all week. Not even ten minutes between calls."],
+ ['Leyla',false,"I want to try it, but I don't know where to begin. {9} to get started?"],
+ ['Vasily',true,"Not much, I'll show you. Rashad, {10} running a short workshop for your team? I can help you prepare it {11}, so it's ready before the weekend."],
+ ['Rashad',false,"Hmm, maybe. Our real problem is marketing: our ads in Baku don't {12}. Nobody new comes to us."],
+ ['Vasily',true,"That's a great first task for Claude!"]],
+ why:['Good news, "finally": the block is gone.','First they asked for documents: that was their request.','"prove that" + a full sentence: show that something is true.','Only two days: it was easier than you expected.','You pay, but nothing got better.','Rashad sees no result: time spent for nothing.','The report now gets done without you.','The agent follows what you told it to do.','Meetings one after another, no free time.','Leyla asks for the first steps.','A soft suggestion: "Have you considered" + running.','A deadline: not later than Friday.','Ads exist to bring in new clients.']};
+const B={bank:["it doesn't bother me","Sorry, I didn't catch that",'a wide range of',"In three years we'll have","If not Claude, what's the alternative?",'Read the fine print'],
+ lines:[
+ ['Kamran',false,"Hi Vasily! Sorry about the noise: it's raining really hard here. Can you hear me OK?"],
+ ['Vasily',true,'No worries, {0}. I can hear you fine.'],
+ ['Kamran',false,'So, we can deliver the laptops on … *the connection breaks* … January.'],
+ ['Vasily',true,'{1}. The connection broke. When exactly?'],
+ ['Kamran',false,'On the 15th of January. And we have {2} laptops: Dell, Lenovo, Apple, cheap and expensive, for any budget.'],
+ ['Vasily',true,"Great, because we're growing. Today we have one office. {3} an office in Dubai too."],
+ ['Kamran',false,"Nice! By the way, do you really need Claude on every laptop? It isn't cheap."],
+ ['Vasily',true,'Maybe not on every one. But {4} We need some AI tool for our work.'],
+ ['Kamran',false,"Fair point. I'll send you the contract tonight."],
+ ['Leyla (later, in Telegram)',false,'Did you get the contract from Kamran? {5} before you sign! The important details are often at the bottom, in small letters.']],
+ why:["The rain isn't a problem for you.",'The connection broke: you didn\'t hear the date.','Many different models to choose from.','A plan for the future: three years from now.','You ask what else you could use instead.','Check the small details in the contract.']};
+function buildGaps(D,box){
+  const opts=D.bank.slice().sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+  D.sel=[];
+  D.lines.forEach(([who,me,t])=>{
+    const m=document.createElement('div');m.className='msg'+(me?' me':'');
+    m.innerHTML=`<div class="who">${who}</div>`;
+    const p=document.createElement('div');
+    t.split(/(\{\d+\})/).forEach(part=>{
+      const g=/^\{(\d+)\}$/.exec(part);
+      if(!g){p.append(document.createTextNode(part));return}
+      const i=+g[1],s=document.createElement('select');s.setAttribute('aria-label','Gap '+(i+1));
+      s.innerHTML='<option value="">— choose —</option>'+opts.map(o=>`<option>${o.replace(/</g,'&lt;')}</option>`).join('');
+      s.dataset.i=i;D.sel[i]=s;
+      const n=document.createElement('span');n.className='note';s.note=n;
+      const w=document.createElement('span');w.append(s,n);p.append(w);
+    });
+    m.append(p);box.append(m);
+  });
+}
+buildDnd(A,$('chatA'),$('bankA'));buildGaps(B,$('chatB'));
+function buildDnd(D,box,bank){
+  D.sel=[];let pick=null,dragVal=null;
+  const chips={};
+  shuffle(D.bank).forEach(t=>{const c=document.createElement('button');c.className='chip';c.textContent=t;c.draggable=true;
+    c.onclick=()=>{if(pick)pick.classList.remove('sel');pick=pick===c?null:c;if(pick)c.classList.add('sel')};
+    c.ondragstart=e=>{dragVal=t;c.classList.add('dragging');try{e.dataTransfer.setData('text/plain',t)}catch(_){}};
+    c.ondragend=()=>c.classList.remove('dragging');
+    chips[t]=c;bank.append(c)});
+  const place=(g,val)=>{if(g.disabled)return;if(g.value)chips[g.value].classList.remove('hidden');g.value=val;if(val)chips[val].classList.add('hidden')};
+  D.lines.forEach(([who,me,t])=>{
+    const m=document.createElement('div');m.className='msg'+(me?' me':'');
+    m.innerHTML=`<div class="who">${who}</div>`;
+    const p=document.createElement('div');
+    t.split(/(\{\d+\})/).forEach(part=>{
+      const gm=/^\{(\d+)\}$/.exec(part);
+      if(!gm){p.append(document.createTextNode(part));return}
+      const i=+gm[1],g=document.createElement('button');g.className='gap';g.setAttribute('aria-label','Gap '+(i+1));
+      let v='';Object.defineProperty(g,'value',{get:()=>v,set:x=>{v=x;g.textContent=x||' ';g.classList.toggle('filled',!!x)}});g.value='';
+      g.onclick=()=>{if(pick){const val=pick.textContent;pick.classList.remove('sel');pick=null;place(g,val)}else if(g.value){place(g,'')}};
+      g.ondragover=e=>{e.preventDefault();g.classList.add('over')};
+      g.ondragleave=()=>g.classList.remove('over');
+      g.ondrop=e=>{e.preventDefault();g.classList.remove('over');const val=dragVal||e.dataTransfer.getData('text/plain');dragVal=null;if(val){if(pick){pick.classList.remove('sel');pick=null}
+        const other=D.sel.find(x=>x!==g&&x.value===val);if(other)other.value='';place(g,val)}};
+      D.sel[i]=g;
+      const n=document.createElement('span');n.className='note';g.note=n;
+      const w=document.createElement('span');w.append(g,n);p.append(w);
+    });
+    m.append(p);box.append(m);
+  });
+  D.bankEl=bank;
+}
+function check(D,cnt,go,task,label,reveal){
+  if(D.done)return;
+  let ok=0;const miss=[];
+  D.sel.forEach((s,i)=>{
+    const ans=D.bank[i],good=s.value===ans;
+    s.classList.remove('ok','bad');s.note.className='note';
+    if(good){ok++;s.classList.add('ok');s.note.classList.add('ok');s.note.textContent='✓ '+D.why[i]}
+    else{s.classList.add('bad');s.note.classList.add('bad');s.note.textContent=`✗ It's "${ans}". `+D.why[i];miss.push(ans);if(reveal)s.value=ans}
+    s.disabled=true;
+  });
+  if(D.bankEl)D.bankEl.classList.add('hidden');
+  D.done=true;right+=ok;total+=D.bank.length;miss.forEach(m=>missed.push(m));
+  $(cnt).textContent=`${ok} / ${D.bank.length} right`;
+  send(task,`${label}: ${ok}/${D.bank.length}. Missed: ${miss.join('; ')||'—'}`);
+  $(go).classList.remove('hidden');
+}
+$('chk2').onclick=()=>{if(A.sel.some(s=>!s.value)&&!confirm('Some gaps are empty. Check anyway?'))return;check(A,'c2','go3',3,'Team chat',false);$('chk2').disabled=$('show2').disabled=true};
+$('show2').onclick=()=>{check(A,'c2','go3',3,'Team chat',true);$('chk2').disabled=$('show2').disabled=true};
+$('chk3').onclick=()=>{if(B.sel.some(s=>!s.value)&&!confirm('Some gaps are empty. Check anyway?'))return;check(B,'c3','go4',4,'Supplier call',false);$('chk3').disabled=$('show3').disabled=true};
+$('show3').onclick=()=>{check(B,'c3','go4',4,'Supplier call',true);$('chk3').disabled=$('show3').disabled=true};
+$('go3').onclick=()=>{$('go3').classList.add('hidden');step(4);reveal('s3')};
+$('go4').onclick=()=>{$('go4').classList.add('hidden');step(5);reveal('s4')};
+
+/* ---------- Task 4 ---------- */
+$('post4').onclick=()=>{
+  const t=$('reply').value.trim();
+  if(t.length<20){alert('Write a few lines first.');return}
+  const c=$('chatC');c.innerHTML='';c.classList.remove('hidden');
+  const m=document.createElement('div');m.className='msg me';m.innerHTML='<div class="who">Vasily</div>';const p=document.createElement('div');p.textContent=t;m.append(p);c.append(m);
+  setTimeout(()=>{const r=document.createElement('div');r.className='msg';r.innerHTML='<div class="who">Rashad</div><div>OK, you got me thinking 😄 Let\'s talk about it on Friday.</div>';c.append(r)},700);
+  $('reply').disabled=true;$('post4').disabled=true;
+  send(5,t);$('go5').classList.remove('hidden');
+};
+$('go5').onclick=()=>{$('go5').classList.add('hidden');step(6);
+  $('score').textContent=totalText();
+  const u=uniqMissed();
+  $('missWrap').innerHTML=u.length?'<p><b>Worth another look:</b></p><ul class="miss">'+u.map(x=>`<li>${x.replace(/</g,'&lt;')}</li>`).join('')+'</ul>':'<p>Nothing missed. Excellent!</p>';
+  msg();reveal('s5');
+};
+function msg(){
+  const u=uniqMissed();
+  $('tmsg').textContent=`Hi! I've done the revision homework (Claude at work).\nScore: ${totalText()} right first time.\n${u.length?'Worth another look: '+u.join('; ')+'\n':''}\nMy reply to Rashad:\n${$('reply').value.trim()}\n\n— ${$('name').value}`;
+}
+$('name').oninput=msg;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('tmsg').textContent);$('copied').textContent='Copied ✓ Now paste it into Telegram.'}catch(e){$('copied').textContent='Select the text and copy it by hand.'}};
+step(1);
+const setTopH=()=>document.documentElement.style.setProperty('--topH',document.querySelector('.top').offsetHeight+'px');setTopH();addEventListener('resize',setTopH);
+</script>
+</body>
+</html>
