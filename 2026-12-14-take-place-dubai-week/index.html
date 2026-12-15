@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A week in Dubai · take place</title><style>
+
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2530;--soft:#5d6775;--line:#e2dccf;--sel:#2f6fa8;--selbg:#e4eef8;--ok:#1f8a4c;--okbg:#e3f4ea;--bad:#c4372d;--badbg:#fbe6e3;--accent:#b8642a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.top b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:4px}
+.nav span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#3a4452;color:#c9d2dd}
+.nav span.on{background:#fff;color:var(--ink);font-weight:700}
+.nav span.done{background:var(--accent);color:#fff}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px;margin:8px 0 4px}
+.goal{color:var(--soft);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;scroll-margin-top:60px}
+.card h2{margin:0 0 4px;font-size:19px}
+.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.how{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.count{font-size:14px;color:var(--soft)}
+/* match */
+.set{margin:14px 0 6px}
+.set h3{font-size:14px;margin:0 0 8px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col{display:flex;flex-direction:column;gap:6px}
+.tile{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;min-height:44px;font-size:15px;color:var(--ink)}
+.tile.en{font-weight:600}
+.tile.sel{border-color:var(--sel);background:var(--selbg);box-shadow:0 0 0 2px var(--sel) inset}
+.tile.ok{border-color:var(--ok);background:var(--okbg);cursor:default}
+.fit{border-top:1px dashed var(--line);padding:12px 0}
+.fit p{margin:0 0 8px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.tile.badflash{border-color:var(--bad);background:var(--badbg)}
+.tile .hear{display:block;font-size:12px;font-weight:400;margin-top:2px}
+a{color:var(--sel)}
+.fb{font-size:14px;min-height:21px;margin-top:8px;color:var(--soft)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px;background:#eef1f4;border-radius:12px;padding:12px}
+.msg{max-width:92%;background:#fff;border-radius:12px;padding:8px 11px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.msg.me{align-self:flex-end;background:#dcebf8}
+.who{font-size:12px;font-weight:700;color:var(--soft)}
+.call .msg{max-width:100%}
+select{font:inherit;font-size:15px;border:1px solid var(--sel);border-radius:8px;padding:3px 4px;margin:2px 0;max-width:100%;background:#fff;color:var(--ink)}
+select.ok{border-color:var(--ok);background:var(--okbg)}
+select.bad{border-color:var(--bad);background:var(--badbg)}
+.note{display:block;font-size:13px;margin-top:3px}
+.note:empty{display:none}
+.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}
+.bank{position:sticky;top:var(--topH,44px);z-index:4;background:var(--card);margin:0 -16px 10px;padding:8px 16px;border-bottom:1px solid var(--line);box-shadow:0 4px 8px -6px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:6px;max-height:38vh;overflow-y:auto}
+.bank:empty{display:none}
+.chip{border:1px solid var(--sel);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:14px;min-height:34px;touch-action:manipulation}
+.chip.sel{background:var(--sel);color:#fff}
+.chip.dragging{opacity:.4}
+.gap{display:inline-block;min-width:96px;min-height:30px;margin:1px 2px;padding:2px 8px;border:1px dashed var(--sel);background:var(--selbg);border-radius:6px;font:inherit;font-size:15px;color:var(--ink);vertical-align:baseline;text-align:left}
+.gap.filled{border-style:solid;background:#fff;font-weight:600}
+.gap.over{background:#c9dcf0}
+.gap.ok{border:1px solid var(--ok);background:var(--okbg)}
+.gap.bad{border:1px solid var(--bad);background:var(--badbg)}
+.gap:disabled{cursor:default}
+textarea{width:100%;min-height:130px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea:focus,select:focus,.tile:focus-visible,.btn:focus-visible{outline:3px solid var(--sel);outline-offset:1px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--sel);font-weight:600}
+.model{background:#f1f5f9;border-radius:10px;padding:10px;margin-top:8px}
+.big{font-size:22px;font-weight:700}
+ul.miss{margin:6px 0;padding-left:20px}
+input[type=text]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;max-width:320px}
+pre{white-space:pre-wrap;background:#f1f5f9;border-radius:10px;padding:10px;font:inherit;font-size:14px}
+@media (max-width:480px){.nav span{width:24px;height:24px}.top b{font-size:14px}.tile{font-size:14px;padding:7px 8px}h1{font-size:21px}}
+.opt.picked{border-color:var(--sel);background:var(--selbg)}.opt:disabled{cursor:default;color:var(--ink)}.tf{flex-direction:row}.tf .opt{flex:1;text-align:center}
+</style></head>
+<body>
+<div class="top"><b>A week in Dubai · take place</b><div class="nav" id="nav"><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>✓</span></div></div>
+<main>
+<h1>A week in Dubai</h1>
+<p class="goal">This homework is about our lessons on 11 and 14 December. By the end you can use all 6 new expressions accurately: the right meaning, the right words around them, and none of the typical mistakes. About 15–20 minutes.</p>
+
+<section class="card" id="s1">
+  <div class="lab">Task 1 · Read</div>
+  <h2>A chat with Anar</h2>
+  <p class="how">Your friend Anar from Baku writes to you. Read the chat. Is anything different from what really happened to you?</p>
+  <div class="chat" id="chat1"></div>
+  <div id="a1box">
+    <p style="margin:14px 0 6px"><b>Is anything different from what really happened to you?</b></p>
+    <div class="opts" id="a1opts">
+      <button class="opt" data-v="Yes, it's all true">Yes, it's all true</button>
+      <button class="opt" data-v="Mostly true, but some details are different">Mostly true, but some details are different</button>
+    </div>
+    <div id="diffBox" class="hidden" style="margin-top:8px"><label for="diff">What's different? (optional)</label><textarea id="diff" style="min-height:70px"></textarea></div>
+    <div class="row"><button class="btn" id="done1" disabled>Done, go to Task 2</button></div>
+  </div>
+  <p class="fb" id="ans1"></p>
+</section>
+
+<section class="card hidden" id="s2">
+  <div class="lab">Task 2 · True or false?</div>
+  <h2>Where and when did it take place?</h2>
+  <p class="how">We say an event <i>takes place</i>: a meeting, a ceremony or a conference is planned for a time and a place. Read each sentence and decide: true or false? You have one try for each sentence: once you tap, you can't change your answer.</p>
+  <p class="how"><a id="hearTP" target="_blank" rel="noopener">🔊 Hear it: <i>took place</i> in real speech</a></p>
+  <div id="tfBox"></div>
+  <div class="row"><span class="count" id="c2"></span><button class="btn hidden" id="go3">Go to Task 3</button></div>
+</section>
+
+<section class="card hidden" id="s3">
+  <div class="lab">Task 3 · About you</div>
+  <h2>Finish the sentences</h2>
+  <p class="how">Finish each sentence so it's true for you: where, when, how. If you don't remember exactly, a good guess is fine.</p>
+  <div id="finBox"></div>
+  <div class="row"><button class="btn" id="chk3">Done</button></div>
+  <details class="hidden" id="mod3"><summary>See model answers</summary><div class="model" id="mod3txt"></div></details>
+  <div class="row"><button class="btn hidden" id="go4">Go to Task 4</button></div>
+</section>
+
+<section class="card hidden" id="s4">
+  <div class="lab">Task 4 · Which phrase fits?</div>
+  <h2>A week at work</h2>
+  <p class="how">Read the situation and choose what you would say. You have one try for each situation: once you tap, you can't change your answer.</p>
+  <div id="fitBox"></div>
+  <div class="row"><span class="count" id="c4"></span><button class="btn hidden" id="go5">Go to Task 5</button></div>
+</section>
+
+<section class="card hidden" id="s5">
+  <div class="lab">Task 5 · Translate</div>
+  <h2>A message to your team</h2>
+  <p class="how">You're running a Claude workshop for your colleagues. Translate your message into English, line by line. Write it yourself first, then check it with the model. In our next lesson you'll tell me about the workshop out loud.</p>
+  <div id="trBox"></div>
+  <div class="row"><button class="btn" id="chk5">Check with the model</button></div>
+  <p class="fb" id="fb5"></p>
+  <div class="row"><button class="btn hidden" id="go6">Finish</button></div>
+</section>
+
+<section class="card hidden" id="s6">
+  <div class="lab">Finish</div>
+  <h2>Well done!</h2>
+  <p class="big" id="score"></p>
+  <div id="missBox"></div>
+  <p>Your answers have been saved for your teacher. If you want, copy the message below and send it in Telegram as well.</p>
+  <p><label for="name">Your name</label><br><input type="text" id="name" value="Vasily Fedyanin"></p>
+  <pre id="msg"></pre>
+  <div class="row"><button class="btn" id="copy">Copy</button><span class="count" id="copied"></span></div>
+  <p class="how">Extra (optional, 3 minutes): open your Knowt set and do a quick speed round of your older cards.</p>
+</section>
+</main>
+<script>
+const SHEET_URL='https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK='2026-12-14-take-place-dubai-week',LESSON_DATE='2026-12-14';
+const attempt=Math.random().toString(36).slice(2,10);
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yg=q=>'https://youglish.com/pronounce/'+encodeURIComponent(q)+'/english';
+let sendQueue=Promise.resolve();
+let right=0,total=0;const missed=[];const answers={};
+function send(task,text){
+  answers[task]=text;
+  const body=JSON.stringify({attempt,student:$('name').value||'Vasily Fedyanin',homework:HOMEWORK,lessonDate:LESSON_DATE,task,text,total:`${right} of ${total}`,missed:[...new Set(missed)].join('; ')});
+  const post=()=>fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+  sendQueue=sendQueue.then(()=>post().catch(()=>new Promise(r=>setTimeout(r,1500)).then(post)).catch(e=>console.error(e)));
+}
+function step(n){const s=$('nav').children;for(let i=0;i<s.length;i++){s[i].className=i<n-1?'done':i===n-1?'on':''}}
+function reveal(id,n){$(id).classList.remove('hidden');step(n);setTimeout(()=>$(id).scrollIntoView({block:'start'}),50)}
+
+/* ---------- Task 1: chat ---------- */
+const CHAT=[
+ ['Anar','Hey! Are you back in Baku yet?'],
+ ['me','Not yet. Still in Dubai, still waiting for my visa 🙄'],
+ ['Anar','Seriously? I thought it would be ready by Friday.'],
+ ['me','Me too. I expected them to call me on Monday, but nothing.'],
+ ['Anar','Have you chased them up?'],
+ ['me','Every day. I asked them to keep me updated, but they only got in touch a few times.'],
+ ['Anar','Classic 😅 And the weather? I saw the news about the rain.'],
+ ['me',"Yeah, heavy rain on Sunday. It only lasted a few hours, but the roads turned into rivers. I got stuck in a traffic jam for an hour."],
+ ['Anar',"Dubai isn't ready for rain. By the way, did you get those Gentle Monster glasses?"],
+ ['me',"I tried a few pairs. The bright ones don't suit my style, so I bought black ones."],
+ ['Anar',"Good choice. And work? Is your boss still bringing everyone back to the office?"],
+ ['me',"Yes. It takes some people 90 minutes to get there. I didn't support the idea, but I didn't get in the way."],
+ ['Anar',"Wise 😄 So where's your next team meeting taking place?"],
+ ['me','In the office, of course.'],
+];
+CHAT.forEach(([w,t])=>{const d=document.createElement('div');d.className='msg'+(w==='me'?' me':'');d.innerHTML=(w==='me'?'':`<div class="who">${w}</div>`)+esc(t);$('chat1').append(d)});
+let a1='';
+document.querySelectorAll('#a1opts .opt').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#a1opts .opt').forEach(x=>x.classList.remove('picked'));b.classList.add('picked');
+  a1=b.dataset.v;$('done1').disabled=false;$('diffBox').classList.toggle('hidden',!a1.startsWith('Mostly'));
+});
+$('done1').onclick=()=>{
+  const d=$('diff').value.trim();
+  const txt=a1+(d?` — ${d}`:'');
+  $('a1box').classList.add('hidden');$('ans1').textContent='Your answer: '+txt;
+  send(1,txt);reveal('s2',2);
+};
+
+/* ---------- Task 2: true / false ---------- */
+$('hearTP').href=yg('took place');
+const TF=[
+ ['The opening ceremony of the Paris 2024 Olympics took place on the river Seine.',true,'True: the athletes sailed down the Seine in boats, in the rain.'],
+ ['The Tokyo Summer Olympics took place in 2020.',false,'False: they were postponed and took place in 2021, but kept the name Tokyo 2020.'],
+ ['Expo 2020 took place in Abu Dhabi.',false,'False: it took place in Dubai, from October 2021 to March 2022.'],
+ ['The Battle of Borodino took place in 1812, near Moscow.',true,'True: it took place on 7 September 1812.'],
+ ['The Azerbaijan Formula 1 Grand Prix takes place on the streets of Baku.',true,'True: it takes place on a city circuit, past the Old City walls.'],
+ ['The first iPhone presentation took place in San Francisco in 2010.',false,'False: it took place in San Francisco, but in January 2007.'],
+ ['The 2022 FIFA World Cup took place in Qatar in November and December.',true,'True: it was the first World Cup to take place in winter.'],
+ ['The next Summer Olympics will take place in Los Angeles, in 2028.',true,'True: Los Angeles hosts the Games in 2028.'],
+];
+let r2=0,d2=0;const miss2=[];
+TF.forEach(([s,ans,fb],i)=>{
+  const w=document.createElement('div');w.className='fit';
+  w.innerHTML=`<p>${i+1}. ${esc(s)}</p><div class="opts tf"><button class="opt">True</button><button class="opt">False</button></div><span class="note"></span>`;
+  const bs=w.querySelectorAll('.opt'),note=w.querySelector('.note');
+  bs.forEach((b,k)=>b.onclick=()=>{
+    if(w.dataset.done)return;w.dataset.done=1;d2++;
+    const ok=(k===0)===ans;const rb=bs[ans?0:1];
+    rb.classList.add('ok');if(!ok){b.classList.add('bad');miss2.push(`TF ${i+1}`)}else r2++;
+    note.className='note '+(ok?'ok':'bad');note.textContent=(ok?'Right. ':'Not quite. ')+fb;
+    bs.forEach(x=>x.disabled=true);
+    $('c2').textContent=`${r2} of ${d2} right`;
+    if(d2===TF.length){right+=r2;total+=TF.length;send(2,`True/false: ${r2}/${TF.length}. Missed: ${miss2.join(', ')||'—'}`);$('go3').classList.remove('hidden')}
+  });
+  $('tfBox').append(w);
+});
+$('go3').onclick=()=>reveal('s3',3);
+
+/* ---------- Task 3: finish the sentences ---------- */
+const FIN=[
+ ['The last big conference I went to took place','in Lisbon, at Web Summit, in November.'],
+ ['Our weekly team meeting usually takes place','on Monday mornings, on Zoom.'],
+ ['My visa appointment took place','last week, at an office near Dubai Mall.'],
+ ['The best concert I’ve ever been to took place','at a stadium in Moscow, about ten years ago.'],
+ ['The Claude workshop for my colleagues will take place','next Thursday, in our meeting room.'],
+];
+FIN.forEach(([stem],i)=>{const w=document.createElement('div');w.className='fit';w.innerHTML=`<p><b>${i+1}.</b> ${esc(stem)} …</p><input type="text" id="fin${i}" style="max-width:100%" autocomplete="off">`;$('finBox').append(w)});
+$('mod3txt').innerHTML=FIN.map(([s,e])=>esc(s)+' '+esc(e)).join('<br>');
+$('chk3').onclick=()=>{
+  const out=FIN.map(([s],i)=>`${s} ${$('fin'+i).value.trim()||'—'}`);
+  if(FIN.some((_,i)=>!$('fin'+i).value.trim())&&!$('chk3').dataset.warned){$('chk3').dataset.warned=1;$('chk3').textContent='Some lines are empty. Done anyway';return}
+  $('chk3').disabled=true;$('mod3').classList.remove('hidden');$('mod3').open=true;
+  send(3,out.join('\n'));$('go4').classList.remove('hidden');
+};
+$('go4').onclick=()=>reveal('s4',4);
+
+/* ---------- Task 4: which phrase fits ---------- */
+const FIT=[
+ ['Your supplier promised the laptops last week. They still aren’t here, so you write to the supplier again today. What do you tell your manager?',
+  ['They got stuck twice this week.',"I've chased them up twice this week.","They didn't get in the way this week."],1,'You push someone to do what they promised.','chased them up'],
+ ['Your colleague Leyla’s bus stopped on a bridge, and it couldn’t move for 40 minutes. Why is she late?',
+  ['She expected us to wait for 40 minutes.','She kept us updated for 40 minutes.','She got stuck on the bridge for 40 minutes.'],2,'You can’t move, and it’s not your choice.','got stuck'],
+ ['Your boss didn’t like the idea of the workshop, but he let the team run it. What can you say about him?',
+  ["He didn't like it, but he didn't get in the way.","He didn't like it, but he got stuck.","He didn't like it, so he chased us up."],0,'He didn’t stop you or make it harder.','get in the way'],
+ ['A client thinks you’ll send the contract today. You never promised that. What do you tell your team?',
+  ['She keeps us updated today.','She expects us to send it today.','She got stuck with it today.'],1,'She thinks it will happen: expect someone to do something.','expect them to'],
+ ['A friend offers you a bright pink jacket. You always wear dark, simple clothes. What do you say?',
+  ["Thanks, but I'd rather not get in the way.","Thanks, but please keep me updated.","Thanks, but it doesn't really suit my style."],2,'It isn’t the kind of thing you wear.','suit my style'],
+ ['The visa agency is checking your papers. You want to know every time something changes. What do you write?',
+  ['Please keep me updated.',"Please don't get in the way.",'Please chase me up.'],0,'They tell you about every change.','keep me updated'],
+];
+let r4=0,d4=0;
+FIT.forEach(([s,opts,a,fb,hear],i)=>{
+  const w=document.createElement('div');w.className='fit';
+  w.innerHTML=`<p>${i+1}. ${esc(s)}</p><div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div><span class="note"></span>`;
+  const bs=w.querySelectorAll('.opt'),note=w.querySelector('.note');
+  bs.forEach((b,k)=>b.onclick=()=>{
+    if(w.dataset.done)return;w.dataset.done=1;d4++;
+    const ok=k===a;bs[a].classList.add('ok');if(!ok){b.classList.add('bad');missed.push(hear)}else r4++;
+    note.className='note '+(ok?'ok':'bad');
+    note.innerHTML=(ok?'Right. ':'Not quite: the green one fits. ')+esc(fb)+` <a href="${yg(hear)}" target="_blank" rel="noopener">🔊 Hear it</a>`;
+    bs.forEach(x=>x.disabled=true);
+    $('c4').textContent=`${r4} of ${d4} right`;
+    if(d4===FIT.length){right+=r4;total+=FIT.length;send(4,`Which fits: ${r4}/${FIT.length}`);$('go5').classList.remove('hidden')}
+  });
+  $('fitBox').append(w);
+});
+$('go5').onclick=()=>reveal('s5',5);
+
+/* ---------- Task 5: translation ---------- */
+const TR=[
+ ['Воркшоп по Claude пройдёт в четверг в 11:00 в переговорке.','The Claude workshop will take place on Thursday at 11:00 in the meeting room.'],
+ ['Я ожидаю, что все принесут свои ноутбуки.','I expect everyone to bring their laptops.'],
+ ['Если застрянете в пробке, напишите мне.','If you get stuck in traffic, text me.'],
+ ['В прошлый раз из-за сильного дождя половина команды не приехала.','Last time, half the team didn’t come because of the heavy rain.'],
+ ['Поставщик ещё не прислал проектор, так что сегодня я их потороплю.','The supplier still hasn’t sent the projector, so I’ll chase them up today.'],
+ ['Наш начальник не в восторге от этой идеи, но он не мешает.','Our boss isn’t excited about the idea, but he isn’t getting in the way.'],
+ ['Дресс-код свободный: надевайте то, что вам по стилю.','The dress code is casual: wear whatever suits your style.'],
+ ['Держите меня в курсе, если что-то изменится.','Keep me updated if anything changes.'],
+];
+TR.forEach(([ru],i)=>{const w=document.createElement('div');w.className='fit';w.innerHTML=`<p><b>${i+1}.</b> ${esc(ru)}</p><textarea id="tr${i}" style="min-height:56px" autocomplete="off"></textarea><div class="model hidden" id="trm${i}"></div>`;$('trBox').append(w)});
+$('chk5').onclick=()=>{
+  const empty=TR.filter((_,i)=>!$('tr'+i).value.trim()).length;
+  if(empty&&!$('chk5').dataset.warned){$('chk5').dataset.warned=1;$('fb5').textContent=`${empty} line(s) are still empty. Try them first, or tap again to see the model.`;return}
+  $('chk5').disabled=true;$('fb5').textContent='Compare your lines with the model. Small differences are fine if the meaning is the same.';
+  TR.forEach(([,en],i)=>{$('tr'+i).readOnly=true;const m=$('trm'+i);m.textContent='Model: '+en;m.classList.remove('hidden')});
+  send(5,TR.map((_,i)=>`${i+1}. ${$('tr'+i).value.trim()||'—'}`).join('\n'));
+  $('go6').classList.remove('hidden');
+};
+$('go6').onclick=()=>{finish();reveal('s6',6)};
+
+/* ---------- Finish ---------- */
+function compose(){
+  return `Hi! I've done the homework "A week in Dubai".\nScore: ${right} of ${total} right first time.\n\nTask 1: ${answers[1]||'—'}\n\nTask 3 (about me):\n${answers[3]||'—'}\n\nTask 5 (my translation):\n${answers[5]||'—'}\n\n${$('name').value||'Vasily Fedyanin'}`;
+}
+function finish(){
+  $('score').textContent=`${right} of ${total} right first time`;
+  const m=[...new Set(missed)];
+  $('missBox').innerHTML=m.length?`<p><b>Worth another look:</b></p><ul class="miss">${m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  $('msg').textContent=compose();
+  send(6,`Finished: ${right} of ${total}`);
+}
+$('name').oninput=()=>{$('msg').textContent=compose()};
+$('copy').onclick=()=>{const t=compose();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='Copied!').catch(()=>{const r=document.createRange();r.selectNode($('msg'));getSelection().removeAllRanges();getSelection().addRange(r);$('copied').textContent='Selected: press Copy'})};
+</script></body></html>
