@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя семья · Домашка</title>
+<style>
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#1f2a37; --muted:#6b7280;
+  --canal:#2f5d7c; --canal-soft:#dde9f2; --brick:#b5532f; --line:#e4dccd;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --bad:#c0392b; --bad-soft:#fbe7e4;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:17px}
+button,input,select,textarea{font:inherit}
+.top{position:sticky;top:0;z-index:20;background:var(--canal);color:#fff;padding:8px 14px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.brand{font-weight:bold;font-size:15px;letter-spacing:.3px}
+#nav{display:flex;gap:6px;margin-top:6px;overflow-x:auto}
+#nav a{flex:0 0 auto;min-width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;font-size:14px;padding:0 10px}
+#nav a.done{background:#fff;color:var(--canal)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:18px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+section.step,#finish{scroll-margin-top:96px}
+.label{font-family:system-ui,sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--brick);font-weight:600}
+h1{font-size:26px;margin:4px 0 8px}
+h2{font-size:21px;margin:2px 0 8px}
+.instr{color:var(--muted);font-family:system-ui,sans-serif;font-size:15px;margin:0 0 12px}
+.phrases{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.phrase{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.hear{font-family:system-ui,sans-serif;font-size:13px;color:var(--canal);white-space:nowrap}
+.btn{font-family:system-ui,sans-serif;font-size:15px;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--canal);color:#fff;margin:6px 6px 0 0}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{font-family:system-ui,sans-serif;font-size:15px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;padding:6px 12px;margin:4px 4px 0 0;cursor:pointer;text-align:left}
+.chip.sel{background:var(--canal-soft);border-color:var(--canal);color:var(--canal)}
+.counter{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted);margin-left:6px}
+.fb{font-family:system-ui,sans-serif;font-size:14px;margin-top:6px}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.note{color:var(--muted)}
+/* task 1 */
+.qblock{border-top:1px solid var(--line);padding:12px 0}
+.q{font-family:system-ui,sans-serif;font-size:15px;background:#eef3f6;border-radius:12px 12px 12px 2px;padding:8px 12px;display:inline-block;margin-bottom:8px}
+.q b{color:var(--canal)}
+.slot{min-height:44px;border:1px dashed #c9bfae;border-radius:10px;padding:4px 6px;margin:6px 0;background:#fff;display:flex;align-items:center}
+.slot .ph{font-family:system-ui,sans-serif;font-size:14px;color:#a8a08f;padding-left:6px}
+.slot.over,.slot.target{border:1px solid var(--canal);background:var(--canal-soft)}
+.slot.ok{border:1px solid var(--ok);background:var(--ok-soft)}
+.slot.bad{border:1px solid var(--bad);background:var(--bad-soft)}
+.slot .chip{margin:0}
+.pool{background:#f3efe6;border-radius:12px;padding:8px 10px 12px;margin:10px 0}
+.pool .chip{display:block;width:100%}
+.pool.over{outline:2px solid var(--canal)}
+.t1wrap{display:flex;flex-direction:column}
+.t1wrap .pool{order:-1}
+@media (min-width:720px){
+  .t1wrap .pool{order:0}
+  .t1wrap{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:start}
+  .t1wrap .pool{position:sticky;top:100px}
+}
+/* shuffle */
+.sh-item{border-top:1px solid var(--line);padding:10px 0}
+.built{min-height:44px;border:1px dashed #c9bfae;border-radius:10px;padding:4px 6px;margin-bottom:4px;background:#fff}
+.built.ok{border:1px solid var(--ok);background:var(--ok-soft)}
+.built.bad{border:1px solid var(--bad);background:var(--bad-soft)}
+/* table */
+table.ref{width:100%;border-collapse:collapse;font-size:16px;margin:6px 0 14px}
+table.ref th{font-family:system-ui,sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+table.ref td{vertical-align:top;padding:8px;border-bottom:1px solid var(--line);line-height:1.7}
+input[type=text],textarea{width:100%;border:1px solid #cfc6b5;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--canal);outline-offset:1px}
+input.inline{display:inline-block;width:auto;min-width:110px;max-width:170px;padding:4px 8px;margin:0 2px}
+.stem{margin:10px 0;font-size:18px}
+.def{font-family:system-ui,sans-serif;font-size:15px;background:#f3efe6;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+/* translation */
+.tr{border-top:1px solid var(--line);padding:12px 0}
+.tr .ru{font-size:17px}
+.tr .hint{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted)}
+.tr input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.wc{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-top:3px}
+.model{font-family:system-ui,sans-serif;font-size:15px;background:#f3efe6;border-radius:8px;padding:6px 10px;margin-top:6px}
+/* house */
+.story{font-size:18px;line-height:1.9}
+select.gap{border:1px solid #cfc6b5;border-radius:8px;padding:2px 6px;background:#fff;font-size:16px}
+select.gap.ok{border-color:var(--ok);background:var(--ok-soft)}
+select.gap.bad{border-color:var(--bad);background:var(--bad-soft)}
+.hidden{display:none}
+details summary{cursor:pointer;color:var(--canal);font-family:system-ui,sans-serif;font-size:15px;margin-top:8px}
+.score{font-size:22px;font-weight:bold}
+pre.msg{white-space:pre-wrap;font-family:system-ui,sans-serif;font-size:14px;background:#f3efe6;border-radius:10px;padding:10px;max-height:280px;overflow:auto}
+@media (min-width:720px){ body{font-size:18px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Моя семья · Домашка</div>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<div class="card">
+  <div class="label">Домашка после урока</div>
+  <h1>Рассказываем о своей семье</h1>
+  <p>В конце ты сможешь уверенно рассказать о своих: правильный смысл, правильные слова вокруг фраз и без типичных ошибок.</p>
+  <div class="label" style="margin-top:12px">Фразы с урока</div>
+  <div class="phrases" id="phraseBox"></div>
+  <p class="instr" style="margin-top:10px">Ссылки «Послушать» открывают сайт YouGlish. Там можно послушать, как фразу произносят в настоящих видео на YouTube. Сайт работает почти как обычный плеер: когда видео закончилось, можно перемотать его назад или включить следующее синей кнопкой под видео. Послушай 5–6 разных людей, чтобы привыкнуть, как фраза звучит в живой речи.</p>
+</div>
+
+<!-- STEP 1 -->
+<section class="step card" id="s1">
+  <div class="label">Задание 1</div>
+  <h2>У школьных ворот</h2>
+  <p class="instr">Ты болтаешь с Эммой, другой мамой из школы сыновей. Эмма задаёт три вопроса. Перетащи каждый ответ к нужному вопросу. Можно и без перетаскивания: нажми на ответ, а потом на пустое поле. Потом нажми «Проверить».</p>
+  <div class="t1wrap">
+    <div id="qs"></div>
+    <div class="pool" id="pool"><div class="label">Ответы</div></div>
+  </div>
+  <button class="btn" id="qaCheck">Проверить</button><span class="counter" id="qaCount"></span>
+</section>
+
+<!-- STEP 2 -->
+<section class="step card" id="s2">
+  <div class="label">Задание 2</div>
+  <h2>Собери предложение</h2>
+  <p class="instr">Нажимай на слова по порядку. Чтобы вернуть слово, нажми на него в предложении.</p>
+  <div id="sh"></div>
+  <button class="btn" id="shCheck">Проверить</button><span class="counter" id="shCount"></span>
+</section>
+
+<!-- STEP 3 -->
+<section class="step card" id="s3">
+  <div class="label">Задание 3</div>
+  <h2>Предложения о своих</h2>
+  <p class="instr">Бери слова из каждой колонки и напиши как можно больше правдивых предложений о своей семье, каждое с новой строки. Свои слова тоже можно.</p>
+  <table class="ref">
+    <tr><th>Кто</th><th>Фраза</th><th>Что</th></tr>
+    <tr>
+      <td>My older son<br>My older one<br>My younger son<br>My younger one<br>My husband<br>Pavel</td>
+      <td>is into<br><br>is a fan of</td>
+      <td rowspan="3"><i>после into:</i><br>playing hockey, playing chess, playing the guitar, playing video games, playing Lego, drawing, painting, cycling, snowboarding, running marathons…<br><br><i>после a fan of / fans of:</i><br>the Washington Capitals, Minecraft, Metallica, DDT…</td>
+    </tr>
+    <tr><td>My sons</td><td>are into<br>are fans of</td></tr>
+    <tr><td>I</td><td>am into<br>am a fan of</td></tr>
+  </table>
+  <textarea id="mine" rows="8" placeholder="My older son is into…"></textarea>
+  <div class="wc" id="mineCount">Предложений: 0</div>
+  <button class="btn" id="mineDone">Готово</button>
+  <div class="fb note" id="mineSaved"></div>
+</section>
+
+<!-- STEP 4 -->
+<section class="step card" id="s4">
+  <div class="label">Задание 4</div>
+  <h2>Люди вокруг тебя</h2>
+  <div class="def"><b>outgoing</b> — It's when a person loves meeting new people and talking to everyone.</div>
+  <div class="def"><b>friendly</b> — It's when a person is nice and kind to people.</div>
+  <p class="instr">Вспомни друзей, школу сыновей и хоккей. Впиши настоящие имена.</p>
+  <div id="pp"></div>
+  <button class="btn" id="ppDone">Готово</button>
+  <div class="fb note" id="ppSaved"></div>
+</section>
+
+<!-- STEP 5 -->
+<section class="step card" id="s5">
+  <div class="label">Задание 5</div>
+  <h2>Переведи на английский</h2>
+  <p class="instr">Число в скобках — сколько слов в предложении (<i>he is</i> — это 2 слова). Если у тебя слов меньше, где-то потерялось маленькое слово: проверь <i>is</i>, <i>are</i>, <i>a</i>, <i>the</i>.</p>
+  <div id="tr"></div>
+  <button class="btn" id="trCheck">Проверить</button><span class="counter" id="trCount"></span>
+</section>
+
+<!-- STEP 6 -->
+<section class="step card" id="s6">
+  <div class="label">Задание 6</div>
+  <h2>Моя семья</h2>
+  <p class="instr">Напиши мне о своей семье: о сыновьях, муже и о себе. Сколько им лет? Чем увлекаются? Чьи они фанаты? Какие они? На следующем уроке ты расскажешь это без подсказок.</p>
+  <p class="instr">Можно начать так: <i>My older son is… / My younger one is… / My husband is… / And me? I'm…</i></p>
+  <textarea id="story" rows="8" placeholder="My older son is…"></textarea>
+  <details><summary>Посмотреть пример</summary>
+    <div class="model">My older son is 11 years old. He's into playing hockey and playing chess, and he's a fan of the Washington Capitals. He's really outgoing. My younger one is 9. He's into drawing and playing Lego. He's a fan of Minecraft. My husband Pavel is into cycling. He's a fan of Metallica.</div>
+  </details>
+  <button class="btn" id="storyDone">Готово</button>
+  <div class="fb note" id="storySaved"></div>
+</section>
+
+<!-- STEP 7 -->
+<section class="step card" id="s7">
+  <div class="label">Задание 7</div>
+  <h2>Наш новый дом</h2>
+  <p class="instr">Прочитай текст про твой новый дом. Всё так и есть?</p>
+  <div class="story" id="house"></div>
+  <div style="margin-top:10px" id="gistBox">
+    <button class="chip" data-g="Всё так">Да, всё так</button>
+    <button class="chip" data-g="Кое-что не так">Кое-что не так</button>
+    <input type="text" id="gistWhat" class="hidden" style="margin-top:8px" placeholder="Что не так?">
+  </div>
+  <p class="instr" style="margin-top:14px">Теперь заполни пропуски: выбери слово для каждого.</p>
+  <button class="btn" id="hCheck">Проверить</button><span class="counter" id="hCount"></span>
+  <div class="fb note" id="hFb"></div>
+</section>
+
+<!-- FINISH -->
+<section class="card" id="finish">
+  <div class="label">Финиш</div>
+  <h2>Отправь учителю</h2>
+  <div class="score" id="score">—</div>
+  <div id="missedBox"></div>
+  <p class="instr" style="margin-top:12px">Ответы сохраняются у меня автоматически. На всякий случай скопируй это сообщение и отправь мне в Telegram.</p>
+  <input type="text" id="name" value="Valeria Khout">
+  <pre class="msg" id="msg"></pre>
+  <button class="btn" id="copy">Скопировать</button><span class="counter" id="copied"></span>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK = '2026-12-15-family-into-fan-of';
+const LESSON_DATE = '2026-12-15';
+const attempt = Math.random().toString(36).slice(2,10);
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+
+const results = {}, firstTry = {}, missed = new Set();
+
+/* ---------- sheet ---------- */
+let queue = Promise.resolve();
+function post(task){
+  const payload = {attempt, student: ($('name').value||'Valeria Khout').trim(), homework: HOMEWORK, lessonDate: LESSON_DATE,
+    task: 'Task '+task, text: results[task]||'', total: scoreText(), missed: [...missed].join('; ')};
+  const send = () => fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  queue = queue.then(() => send().catch(() => new Promise(r=>setTimeout(r,1500)).then(send)).catch(()=>{}));
+}
+function scoreText(){ let r=0,t=0; Object.values(firstTry).forEach(v=>{r+=v.right;t+=v.total;}); return t? (r+' из '+t+' с первого раза') : ''; }
+function markDone(n){ const a=document.querySelector('#nav a[data-n="'+n+'"]'); if(a) a.classList.add('done'); updateFinish(); post(n); }
+function selOnly(box,c){ [...box.querySelectorAll('.chip')].forEach(x=>x.classList.remove('sel')); if(c) c.classList.add('sel'); }
+
+/* ---------- nav + phrases ---------- */
+for(let i=1;i<=7;i++){ const a=el('a',null,String(i)); a.href='#s'+i; a.dataset.n=i; $('nav').appendChild(a); }
+const fin=el('a',null,'✓'); fin.href='#finish'; $('nav').appendChild(fin);
+const yg = p => 'https://youglish.com/pronounce/'+encodeURIComponent(p)+'/english';
+[['my older son is … years old','years old'],['my younger one','my younger one'],['he\'s into + -ing','he\'s into'],['he\'s a fan of …','a fan of'],['he\'s really outgoing','really outgoing']]
+.forEach(([shown,q])=>{ const d=el('div','phrase'); d.appendChild(el('span',null,shown)); const a=el('a','hear','▶ Послушать'); a.href=yg(q); a.target='_blank'; a.rel='noopener'; d.appendChild(a); $('phraseBox').appendChild(d); });
+
+/* ---------- TASK 1: drag answers to questions ---------- */
+const QUESTIONS=[
+  {q:'How old are they?', slots:2},
+  {q:'What are they into?', slots:2},
+  {q:'What are they like?', slots:1}
+];
+const ANSWERS=[
+  {t:'My sons are into playing hockey.', q:1},
+  {t:'My older son is really outgoing.', q:2},
+  {t:'My younger one is 9.', q:0},
+  {t:'My younger one is into drawing and playing Lego.', q:1},
+  {t:'My older son is 11 years old.', q:0}
+];
+const WHY=['How old? — про возраст: years old или просто число.','What are they into? — про увлечения: is / are into + -ing.','What are they like? — про характер.'];
+const pool=$('pool'); const slots=[]; let picked=null, t1Locked=false;
+QUESTIONS.forEach((Q,qi)=>{
+  const b=el('div','qblock'); const q=el('div','q'); q.innerHTML='<b>Emma:</b> '; q.appendChild(document.createTextNode(Q.q)); b.appendChild(q);
+  for(let k=0;k<Q.slots;k++){ const s=el('div','slot'); s.dataset.q=qi; s.appendChild(el('span','ph','перетащи ответ сюда')); slots.push(s); b.appendChild(s); bindSlot(s); }
+  const f=el('div','fb'); b.appendChild(f); Q.f=f; $('qs').appendChild(b);
+});
+const chips=ANSWERS.map((a,i)=>{ const c=el('button','chip',a.t); c.draggable=true; c.dataset.i=i;
+  c.addEventListener('dragstart',e=>{ if(t1Locked){e.preventDefault();return;} e.dataTransfer.setData('text/plain',String(i)); picked=c; });
+  c.addEventListener('click',e=>{ if(t1Locked) return; e.stopPropagation();
+    if(c.parentNode.classList.contains('slot')){ putBack(c); return; }
+    picked = picked===c? null : c; selOnly(pool, picked); slots.forEach(s=>s.classList.toggle('target', !!picked && !s.querySelector('.chip'))); });
+  pool.appendChild(c); return c; });
+function putBack(c){ const s=c.parentNode; pool.appendChild(c); c.classList.remove('sel'); if(s.classList.contains('slot') && !s.querySelector('.chip')) s.appendChild(el('span','ph','перетащи ответ сюда')); }
+function place(c,s){
+  if(t1Locked) return;
+  const old=s.querySelector('.chip'); const from=c.parentNode;
+  if(old && old!==c){ if(from.classList.contains('slot')){ from.appendChild(old); } else pool.appendChild(old); }
+  const ph=s.querySelector('.ph'); if(ph) ph.remove();
+  s.appendChild(c); c.classList.remove('sel');
+  if(from.classList.contains('slot') && !from.querySelector('.chip')) from.appendChild(el('span','ph','перетащи ответ сюда'));
+  picked=null; slots.forEach(x=>x.classList.remove('target','over'));
+}
+function bindSlot(s){
+  s.addEventListener('dragover',e=>{ e.preventDefault(); s.classList.add('over'); });
+  s.addEventListener('dragleave',()=>s.classList.remove('over'));
+  s.addEventListener('drop',e=>{ e.preventDefault(); s.classList.remove('over'); const i=e.dataTransfer.getData('text/plain'); if(i!=='') place(chips[+i],s); });
+  s.addEventListener('click',()=>{ if(picked) place(picked,s); });
+}
+pool.addEventListener('dragover',e=>{ e.preventDefault(); pool.classList.add('over'); });
+pool.addEventListener('dragleave',()=>pool.classList.remove('over'));
+pool.addEventListener('drop',e=>{ e.preventDefault(); pool.classList.remove('over'); const i=e.dataTransfer.getData('text/plain'); if(i!=='') putBack(chips[+i]); });
+
+$('qaCheck').onclick=()=>{
+  if(t1Locked) return;
+  if(slots.some(s=>!s.querySelector('.chip'))){ $('qaCount').textContent='Сначала заполни все поля.'; return; }
+  t1Locked=true; let r=0; const lines=[]; const wrongQ=new Set();
+  slots.forEach(s=>{ const c=s.querySelector('.chip'); const a=ANSWERS[+c.dataset.i]; const ok=a.q===+s.dataset.q;
+    if(ok) r++; else { missed.add(a.t); wrongQ.add(+s.dataset.q); wrongQ.add(a.q); }
+    s.classList.add(ok?'ok':'bad'); c.draggable=false;
+    lines.push((ok?'✓ ':'✗ ')+QUESTIONS[+s.dataset.q].q+' → '+a.t); });
+  QUESTIONS.forEach((Q,qi)=>{ const right=ANSWERS.filter(a=>a.q===qi).map(a=>a.t.replace(/\.$/,''));
+    if(wrongQ.has(qi)){ Q.f.className='fb bad'; Q.f.textContent='Правильно: '+right.join(' / ')+'. '+WHY[qi]; }
+    else { Q.f.className='fb ok'; Q.f.textContent='Верно. '+WHY[qi]; } });
+  pool.classList.add('hidden');
+  firstTry[1]={right:r,total:ANSWERS.length}; $('qaCount').textContent=r+' / '+ANSWERS.length;
+  $('qaCheck').disabled=true; results[1]=lines.join('\n'); markDone(1);
+};
+
+/* ---------- TASK 2: shuffle ---------- */
+const sents=[
+  'My older son is 11 years old.',
+  'My younger one is 9.',
+  'My sons are into playing hockey.',
+  'My husband is into cycling.',
+  'My younger son is a fan of Minecraft.',
+  'Pavel is a fan of Metallica.',
+  'My older son is really outgoing.',
+  'My older son is into playing video games.'
+];
+function shuffle(a){ const b=a.slice(); for(let k=0;k<6;k++){ for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} if(b.join(' ')!==a.join(' ')) break; } return b; }
+const shItems=sents.map(s=>{
+  const words=s.replace(/\.$/,'').split(' ');
+  const d=el('div','sh-item'); const built=el('div','built'); const pl=el('div'); const f=el('div','fb');
+  d.append(built,pl,f); $('sh').appendChild(d);
+  const it={s,words,built,pl,f,locked:false};
+  shuffle(words).forEach(w=>{ const c=el('button','chip',w); c.onclick=()=>{ if(it.locked) return; (c.parentNode===pl?built:pl).appendChild(c); }; pl.appendChild(c); });
+  return it;
+});
+let shChecked=false;
+$('shCheck').onclick=()=>{
+  if(shChecked) return;
+  if(shItems.some(it=>it.pl.children.length)){ $('shCount').textContent='Сначала используй все слова в каждом предложении.'; return; }
+  shChecked=true; let r=0; const lines=[];
+  shItems.forEach(it=>{
+    const got=[...it.built.children].map(c=>c.textContent).join(' ');
+    const ok=got===it.words.join(' '); if(ok) r++; else missed.add(it.s);
+    it.locked=true; it.built.classList.add(ok?'ok':'bad');
+    it.f.className='fb '+(ok?'ok':'bad'); it.f.textContent= ok?'Верно.':'Правильный порядок: '+it.s;
+    lines.push((ok?'✓ ':'✗ ')+got);
+  });
+  firstTry[2]={right:r,total:shItems.length}; $('shCount').textContent=r+' / '+shItems.length;
+  $('shCheck').disabled=true; results[2]=lines.join('\n'); markDone(2);
+};
+
+/* ---------- TASK 3: free sentences from the table ---------- */
+const mineLines=()=>$('mine').value.split('\n').map(x=>x.trim()).filter(Boolean);
+$('mine').addEventListener('input',()=>{ $('mineCount').textContent='Предложений: '+mineLines().length; });
+$('mineDone').onclick=()=>{ const l=mineLines(); if(!l.length){ $('mineSaved').textContent='Сначала напиши хотя бы одно предложение.'; return; }
+  results[3]=l.join('\n'); $('mineSaved').textContent='Сохранено: '+l.length+'. Можно дописать ещё и снова нажать «Готово».'; markDone(3); };
+
+/* ---------- TASK 4: people ---------- */
+const PP=[
+  ['My friend ',null,' is outgoing.'],
+  ['My friend ',null,' isn’t outgoing.'],
+  ['My friends ',null,' and ',null,' are outgoing.'],
+  ['My friends ',null,' and ',null,' aren’t outgoing.'],
+  ['In my son’s school, ',null,' and ',null,' are friendly.'],
+  ['At hockey, ',null,' isn’t friendly.']
+];
+const ppInputs=[];
+PP.forEach(parts=>{ const d=el('div','stem'); const ins=[]; parts.forEach(p=>{ if(p===null){ const i=el('input','inline'); i.type='text'; i.placeholder='имя'; ins.push(i); d.appendChild(i);} else d.appendChild(document.createTextNode(p)); }); ppInputs.push({parts,ins}); $('pp').appendChild(d); });
+$('ppDone').onclick=()=>{
+  const lines=ppInputs.map(({parts,ins})=>{ let k=0; return parts.map(p=>p===null?(ins[k++].value.trim()||'___'):p).join(''); });
+  results[4]=lines.join('\n'); $('ppSaved').textContent='Сохранено. Спасибо!'; markDone(4);
+};
+
+/* ---------- TASK 5: translation ---------- */
+const TR=[
+  {ru:'Моему старшему сыну 11 лет, а младшему — 9.', hint:'Как заменить «сын», чтобы не повторять?', n:'13–16', min:13,
+   v:['my older son is 11 years old and my younger one is 9','my older son is 11 years old and my younger one is 9 years old','my older son is 11 years old but my younger one is 9','my older son is 11 years old but my younger one is 9 years old','my older son is 11 years old my younger one is 9','my older son is 11 years old my younger one is 9 years old'],
+   m:'My older son is 11 years old, and my younger one is 9 (years old).'},
+  {ru:'Мои сыновья увлекаются хоккеем.', n:'6', min:6, v:['my sons are into playing hockey','my sons are into playing ice hockey'], m:'My sons are into playing hockey.'},
+  {ru:'Мой старший сын увлекается шахматами и игрой на гитаре.', n:'11', min:11, v:['my older son is into playing chess and playing the guitar','my older son is into playing the guitar and playing chess'], m:'My older son is into playing chess and playing the guitar.'},
+  {ru:'Младший увлекается рисованием и лего.', hint:'Снова без слова «сын».', n:'9', min:9, v:['my younger one is into drawing and playing lego','my younger one is into playing lego and drawing'], m:'My younger one is into drawing and playing Lego.'},
+  {ru:'Мой старший сын — фанат «Вашингтон Кэпиталз».', hint:'the Washington Capitals', n:'10', min:10, v:['my older son is a fan of the washington capitals'], m:'My older son is a fan of the Washington Capitals.'},
+  {ru:'Мои сыновья — фанаты Майнкрафта.', n:'6', min:6, v:['my sons are fans of minecraft'], m:'My sons are fans of Minecraft.'},
+  {ru:'Мой муж увлекается велоспортом. Он фанат «Металлики».', n:'11', min:11, v:['my husband is into cycling he is a fan of metallica'], m:'My husband is into cycling. He’s a fan of Metallica.'},
+  {ru:'Мой старший сын очень общительный.', n:'6', min:6, v:['my older son is really outgoing','my older son is very outgoing'], m:'My older son is really outgoing.'},
+  {ru:'Младший — фанат своего папы.', n:'9', min:9, v:['my younger one is a fan of his dad','my younger one is a fan of his father'], m:'My younger one is a fan of his dad.'}
+];
+const NUM={eleven:'11',nine:'9'};
+function norm(s){
+  return s.toLowerCase().replace(/[’‘`]/g,"'")
+    .replace(/\b(he|she|it|that)'s\b/g,'$1 is').replace(/\bi'm\b/g,'i am').replace(/\b(they|we|you)'re\b/g,'$1 are')
+    .replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not')
+    .replace(/[^a-z0-9' ]+/g,' ').replace(/\b(eleven|nine)\b/g,m=>NUM[m]).replace(/\s+/g,' ').trim();
+}
+const wcount = s => { const n=norm(s); return n? n.split(' ').length : 0; };
+TR.forEach((it,i)=>{
+  const d=el('div','tr'); d.appendChild(el('div','ru',(i+1)+'. '+it.ru+'  ('+it.n+')'));
+  if(it.hint) d.appendChild(el('div','hint',it.hint));
+  const inp=el('input'); inp.type='text'; inp.placeholder='По-английски…'; d.appendChild(inp);
+  const wc=el('div','wc','Слов: 0 / '+it.n); d.appendChild(wc);
+  const f=el('div','fb'); d.appendChild(f);
+  inp.addEventListener('input',()=>{ wc.textContent='Слов: '+wcount(inp.value)+' / '+it.n; });
+  it.inp=inp; it.f=f; $('tr').appendChild(d);
+});
+let trChecked=false;
+$('trCheck').onclick=()=>{
+  if(trChecked) return;
+  if(TR.some(it=>!it.inp.value.trim())){ $('trCount').textContent='Сначала переведи все предложения.'; return; }
+  trChecked=true; let r=0; const lines=[];
+  TR.forEach(it=>{
+    const ok=it.v.includes(norm(it.inp.value)); const n=wcount(it.inp.value);
+    it.inp.readOnly=true;
+    if(ok){ r++; it.inp.classList.add('ok'); it.f.className='fb ok'; it.f.textContent='Верно!'; }
+    else{ missed.add(it.m); it.f.className='fb note'; it.f.innerHTML='';
+      if(n<it.min) it.f.appendChild(el('div',null,'У тебя '+n+' слов, а в образце '+it.n+'. Поищи пропавшее маленькое слово.'));
+      it.f.appendChild(el('div','model','Сравни с образцом: '+it.m)); }
+    lines.push((ok?'✓ ':'✗ ')+it.inp.value.trim());
+  });
+  firstTry[5]={right:r,total:TR.length}; $('trCount').textContent=r+' / '+TR.length;
+  $('trCheck').disabled=true; results[5]=lines.join('\n'); markDone(5);
+};
+
+/* ---------- TASK 6: story ---------- */
+$('storyDone').onclick=()=>{ const t=$('story').value.trim(); if(!t){ $('storySaved').textContent='Сначала напиши рассказ.'; return; } results[6]=t; $('storySaved').textContent='Сохранено. Спасибо!'; markDone(6); };
+
+/* ---------- TASK 7: house ---------- */
+const BANK=['shed','friendly','lovely','neighbourhood'];
+const HOUSE=[
+  'We have a new house in Amsterdam! It has six rooms and a small garden. There’s a ',{a:['shed'],why:'A shed is a small wooden house in the garden for things.'},
+  ' in the garden. Our new neighbours are really ',{a:['friendly','lovely'],why:'Friendly or lovely: both are good words for people.'},
+  '. Two of them came to say hello and asked us where we’re from. It was ',{a:['lovely'],why:'Lovely = very nice. It was lovely!'},
+  '! We like our new ',{a:['neighbourhood'],why:'Your neighbourhood is the area around your home.'},'.'
+];
+const gaps=[];
+HOUSE.forEach(p=>{ if(typeof p==='string'){ $('house').appendChild(document.createTextNode(p)); } else { const s=el('select','gap'); const o0=el('option',null,'…'); o0.value=''; s.appendChild(o0); BANK.forEach(w=>{ const o=el('option',null,w); o.value=w; s.appendChild(o); }); $('house').appendChild(s); gaps.push({s,...p}); } });
+let gist=null;
+[...$('gistBox').querySelectorAll('.chip')].forEach(c=>c.onclick=()=>{ gist=c.dataset.g; selOnly($('gistBox'),c); $('gistWhat').classList.toggle('hidden',!/не так/.test(gist)); });
+let hChecked=false;
+$('hCheck').onclick=()=>{
+  if(hChecked) return;
+  if(!gist){ $('hCount').textContent='Сначала ответь на вопрос про текст.'; return; }
+  if(gaps.some(g=>!g.s.value)){ $('hCount').textContent='Сначала заполни все пропуски.'; return; }
+  hChecked=true; let r=0; const fb=[];
+  gaps.forEach(g=>{ const ok=g.a.includes(g.s.value); if(ok) r++; else missed.add(g.a[0]); g.s.classList.add(ok?'ok':'bad'); g.s.disabled=true; if(!ok) fb.push('Ответ: '+g.a.join(' / ')+'. '+g.why); });
+  $('hFb').textContent=fb.join(' ');
+  firstTry[7]={right:r,total:gaps.length}; $('hCount').textContent=r+' / '+gaps.length;
+  $('hCheck').disabled=true;
+  results[7]='Всё так? '+gist+($('gistWhat').value.trim()?' — '+$('gistWhat').value.trim():'')+'\n'+gaps.map(g=>g.s.value).join(', ');
+  markDone(7);
+};
+
+/* ---------- finish ---------- */
+const TITLES={1:'У школьных ворот',2:'Собери предложение',3:'Предложения о своих',4:'Люди вокруг тебя',5:'Перевод',6:'Моя семья',7:'Наш новый дом'};
+function updateFinish(){
+  $('score').textContent = scoreText() || 'Сделай задания выше.';
+  const mb=$('missedBox'); mb.innerHTML='';
+  if(missed.size){ mb.appendChild(el('div','label','Стоит повторить')); const ul=el('ul'); missed.forEach(m=>ul.appendChild(el('li',null,m))); mb.appendChild(ul); }
+  const name=($('name').value||'').trim();
+  let msg='Домашка: Моя семья ('+LESSON_DATE+')\nОт: '+name+'\n'+(scoreText()?'Результат: '+scoreText()+'\n':'')+'\n';
+  for(let i=1;i<=7;i++) if(results[i]) msg+='— Задание '+i+': '+TITLES[i]+' —\n'+results[i]+'\n\n';
+  $('msg').textContent=msg.trim();
+}
+$('name').addEventListener('input',updateFinish);
+$('copy').onclick=()=>{ const t=$('msg').textContent;
+  const fallback=()=>{ const ta=el('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); };
+  try{ navigator.clipboard? navigator.clipboard.writeText(t).catch(fallback) : fallback(); }catch(e){ fallback(); }
+  $('copied').textContent='Скопировано! Вставь в Telegram.'; };
+updateFinish();
+})();
+</script>
+</body>
+</html>
