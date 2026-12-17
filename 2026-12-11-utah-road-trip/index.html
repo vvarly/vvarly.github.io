@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utah in May 🚐 · Homework</title>
+<style>
+:root{
+  --sand:#f6ecdc; --paper:#fffaf2; --ink:#2f2a26; --muted:#7a6e63;
+  --rock:#c2603b; --rock-d:#9b4527; --sky:#3d7ea6; --sky-l:#e3eff7;
+  --ok:#2e8b57; --ok-l:#e3f4ea; --bad:#c23b3b; --bad-l:#fbe6e6; --line:#e6d8c3;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--sand);color:var(--ink);font-size:17px;line-height:1.5}
+.top{position:sticky;top:0;z-index:20;background:var(--rock);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.top b{font-size:15px;white-space:nowrap}
+@media(max-width:430px){.top b{display:none}.stops a{width:26px;height:26px}}
+.stops{display:flex;gap:5px;margin-left:auto}
+.stops a{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.stops a.done{background:#fff;color:var(--rock-d)}
+.stops a.locked{opacity:.35;pointer-events:none}
+.gl-btn{background:#fff;color:var(--rock-d);border:0;border-radius:14px;padding:4px 10px;font-weight:600;font-size:14px;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+.hero{background:linear-gradient(160deg,#e9875f,#c2603b 55%,#7b3a22);color:#fff;border-radius:18px;padding:22px 18px;margin-bottom:18px}
+.hero h1{margin:0 0 6px;font-size:26px}
+.hero p{margin:4px 0;opacity:.95}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0;scroll-margin-top:60px}
+.card h2{margin:0 0 4px;font-size:20px;color:var(--rock-d)}
+.tag{display:inline-block;background:var(--rock);color:#fff;border-radius:10px;padding:1px 9px;font-size:13px;font-weight:600;margin-bottom:6px}
+.instr{color:var(--muted);margin:4px 0 12px}
+.hidden{display:none!important}
+/* chat */
+.chat{background:#efe3d0;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.chat .title{text-align:center;font-size:13px;color:var(--muted);margin-bottom:4px}
+.msg{max-width:84%;padding:7px 11px;border-radius:14px;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.msg .who{font-size:12px;font-weight:700;margin-bottom:1px}
+.msg.me{align-self:flex-end;background:#dcefe0}
+.msg.me .who{color:#3a7a4b}
+.w-kate{color:#a3418a}.w-jess{color:#2d6fa1}
+.photo{width:100%;height:120px;border-radius:10px;background:linear-gradient(180deg,#f0b27a 0%,#e07a4f 45%,#a6472b 46%,#c8643e 100%);filter:blur(2.5px);margin:4px 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button.opt,button.main{font:inherit;border-radius:12px;padding:9px 14px;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink)}
+button.opt.sel{border-color:var(--sky);background:var(--sky-l)}
+button.main{background:var(--sky);border-color:var(--sky);color:#fff;font-weight:600}
+button.main.ghost{background:#fff;color:var(--sky)}
+button:disabled{opacity:.6;cursor:default}
+textarea,input[type=text]{width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--sky)}
+select{font:inherit;border:2px solid var(--line);border-radius:10px;padding:3px 6px;background:#fff;max-width:100%}
+select.ok,input.ok{border-color:var(--ok);background:var(--ok-l)}
+select.bad,input.bad{border-color:var(--bad);background:var(--bad-l)}
+.fb{font-size:15px;margin-top:4px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{font-weight:700;color:var(--rock-d)}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.bank span{background:var(--sky-l);border-radius:10px;padding:2px 9px;font-size:15px}
+.who-item{border-top:1px solid var(--line);padding:10px 0}
+.who-item:first-of-type{border-top:0}
+.who-line{font-size:18px;margin-bottom:6px}
+button.opt.right{border-color:var(--ok);background:var(--ok-l)}
+button.opt.wrong{border-color:var(--bad);background:var(--bad-l)}
+.tr-item{margin:12px 0}
+.tr-ru{font-weight:600;margin-bottom:4px}
+.model{background:var(--sky-l);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:16px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--sky);font-weight:600}
+.hear{font-size:14px;color:var(--sky)}
+.gloss{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.gloss .box{background:var(--paper);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:16px;max-height:80vh;overflow:auto}
+.gloss li{margin:6px 0}
+.finish{text-align:center}
+.missed li{text-align:left}
+pre.msgout{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;text-align:left}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,126,166,.6)}100%{box-shadow:0 0 0 12px rgba(61,126,166,0)}}
+.pulse{animation:pulse 1.2s 2}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>🚐 Utah in May</b>
+  <nav class="stops" id="stops"></nav>
+  <button class="gl-btn" id="glBtn">Phrases</button>
+</div>
+
+<main>
+<div class="hero">
+  <h1>Utah in May 🏜️</h1>
+  <p>Homework after our lesson on 11 December · about 15 minutes</p>
+  <p>By the end you can use all 7 expressions accurately: the right meaning, the right words around them, and none of the typical mistakes.</p>
+</div>
+
+<!-- TASK 1 -->
+<section class="card" id="s1">
+  <span class="tag">Task 1</span>
+  <h2>Read the girls' chat</h2>
+  <p class="instr">Read the chat about your road trip. Is anything different from your real plan?</p>
+  <div class="chat">
+    <div class="title">Utah girls 🚐 · Kate, Jess, Alina</div>
+    <div class="msg"><div class="who w-kate">Kate</div>Girls! Big news. We can rent an RV for the whole week in May 🚐</div>
+    <div class="msg"><div class="who w-jess">Jess</div>Wow! How much?</div>
+    <div class="msg"><div class="who w-kate">Kate</div>About $1,500. So $500 each.</div>
+    <div class="msg me"><div class="who">Alina</div>OK, I need to save up for it. I'm also saving up for a trip to Russia to see my family 😅</div>
+    <div class="msg"><div class="who w-jess">Jess</div>And the plan has changed a little. We fly to Denver, not Salt Lake City. Then we drive to Utah.</div>
+    <div class="msg me"><div class="who">Alina</div>Wait, you've lost me. Why Denver?</div>
+    <div class="msg"><div class="who w-jess">Jess</div>The flights are cheaper! And we can stop in Aspen on the way.</div>
+    <div class="msg"><div class="who w-kate">Kate</div>Which park do you want to see the most?</div>
+    <div class="msg me"><div class="who">Alina</div>Arches! I've never been to Utah. I've only seen it in photos.</div>
+    <div class="msg"><div class="who w-jess">Jess</div>Here's my photo from Arches last year 📷<div class="photo"></div></div>
+    <div class="msg me"><div class="who">Alina</div>Jess, it's a bit out of focus 😂 But it's beautiful!</div>
+    <div class="msg"><div class="who w-kate">Kate</div>We'll take better ones in May!</div>
+  </div>
+  <div id="t1box">
+    <p style="margin-top:14px"><b>Is anything different from your real plan?</b></p>
+    <div class="btnrow" id="t1opts">
+      <button class="opt" data-v="Mostly true, but some details are different">Mostly true, but some details are different</button>
+      <button class="opt" data-v="Yes, it's all true">Yes, it's all true</button>
+    </div>
+    <textarea id="t1what" rows="2" placeholder="What's different? (optional)"></textarea>
+    <div class="btnrow"><button class="main" id="t1done" disabled>Done, go to Task 2</button></div>
+  </div>
+  <p id="t1answer" class="hidden"></p>
+</section>
+
+<div id="rest" class="hidden">
+
+<!-- TASK 3 -->
+<section class="card" id="s3">
+  <span class="tag">Task 2</span>
+  <h2>Who is it about?</h2>
+  <p class="instr">In the magazine, one reader wrote about <i>The Girls under the Trees</i> by August Macke (1914). You and your friends read it too. Who is each line about? You have one try for each line: once you tap, you can't change your answer.</p>
+  <div id="who"></div>
+  <p class="score" id="t3score"></p>
+</section>
+
+<!-- TASK 4 -->
+<section class="card" id="s4">
+  <span class="tag">Task 3</span>
+  <h2>Say it in English</h2>
+  <p class="instr">Write these in English. Then compare with the model.</p>
+  <div id="tr"></div>
+  <div class="btnrow"><button class="main" id="t4check">Check and see the models</button><span class="score" id="t4score"></span></div>
+</section>
+
+<!-- TASK 5 -->
+<section class="card" id="s5">
+  <span class="tag">Task 4</span>
+  <h2>Your turn: our girls' road trip</h2>
+  <p class="instr">Write a post for the girls' chat (5–6 sentences) about the trip: where you're going, how you'll travel, what you've never seen, what you want to see the most, and how you're getting ready. Next lesson you'll tell me this story.</p>
+  <textarea id="t5" rows="6" placeholder="So, our plan for May…"></textarea>
+  <div class="btnrow"><button class="main" id="t5send">Post it in the chat</button></div>
+  <div class="chat hidden" id="t5chat"></div>
+  <details><summary>See a model answer</summary>
+    <div class="model">So, our plan for May: we're going on a road trip around Utah! We're going to rent an RV for a week. I've never been to Utah, so I'm really excited. I want to see Arches the most. The plan has changed a little: now we fly to Denver first. I'm saving up for the trip, so no new clothes for me this winter 😅</div>
+  </details>
+</section>
+
+<!-- TASK 6 -->
+<section class="card" id="s6">
+  <span class="tag">Task 5</span>
+  <h2>Bonus: a message to a dog's owner</h2>
+  <p class="instr">You're dog-sitting. After a week, write a short message to the owner (3–4 sentences): how the week went, what has changed, and what the dog does now (she eats… / she sleeps… / she pulls…).</p>
+  <textarea id="t6" rows="4" placeholder="Hi! Just a quick update about Daisy…"></textarea>
+  <details><summary>See a model answer</summary>
+    <div class="model">Hi! Just a quick update about Daisy 🐶 We had a great week. Her walks have changed a lot: she pulls less now and stops at every corner to say hi to other dogs. She eats everything and sleeps on the sofa after lunch. See you on Sunday!</div>
+  </details>
+  <div class="btnrow"><button class="main" id="t6done">Done</button></div>
+</section>
+
+<!-- FINISH -->
+<section class="card finish" id="s7">
+  <h2>Well done! 🎉</h2>
+  <p id="finalScore"></p>
+  <div id="missedBox"></div>
+  <p class="instr">Send it to your teacher: copy the message and paste it into Telegram.</p>
+  <input type="text" id="name" value="Alina">
+  <pre class="msgout" id="msgout"></pre>
+  <div class="btnrow" style="justify-content:center"><button class="main" id="copy">Copy</button></div>
+</section>
+</div>
+</main>
+
+<div class="gloss hidden" id="gloss"><div class="box">
+  <h2 style="margin-top:0">Phrases from our lesson</h2>
+  <ul id="glList"></ul>
+  <button class="main" id="glClose">Close</button>
+</div></div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK = '2026-12-11-utah-road-trip';
+const LESSON_DATE = '2026-12-11';
+const ATTEMPT = Math.random().toString(36).slice(2,10);
+const $ = s => document.querySelector(s);
+
+const PHRASES = [
+  {p:"the most", m:"more than all the others", yg:"the most"},
+  {p:"I've never been to …", m:"I haven't visited this place in my life", yg:"I've never been to"},
+  {p:"has changed", m:"is different now", yg:"has changed"},
+  {p:"out of focus", m:"(a photo) not sharp", yg:"out of focus"},
+  {p:"rent an RV", m:"pay to use a big car with a bed and a kitchen", yg:"rent an RV"},
+  {p:"save up for …", m:"keep money for something you want to buy", yg:"save up for"},
+  {p:"You've lost me", m:"I don't understand, it's too much information", yg:"you've lost me"},
+];
+const yg = q => 'https://youglish.com/pronounce/' + encodeURIComponent(q).replace(/%20/g,'%20') + '/english';
+$('#glList').innerHTML = PHRASES.map(x=>`<li><b>${x.p}</b> — ${x.m} · <a class="hear" href="${yg(x.yg)}" target="_blank" rel="noopener">Hear it</a></li>`).join('');
+$('#glBtn').onclick = ()=>$('#gloss').classList.remove('hidden');
+$('#glClose').onclick = ()=>$('#gloss').classList.add('hidden');
+$('#gloss').onclick = e=>{ if(e.target.id==='gloss') $('#gloss').classList.add('hidden'); };
+
+/* nav */
+const steps = ['s1','s3','s4','s5','s6'];
+$('#stops').innerHTML = steps.map((s,i)=>`<a href="#${s}" id="nav-${s}" class="${i? 'locked':''}">${i+1}</a>`).join('');
+const markDone = s => { const a=$('#nav-'+s); if(a) a.classList.add('done'); };
+
+/* scoring */
+let total=0, possible=0; const missed=new Set(); const cells={};
+function post(task,text){
+  cells[task]=text;
+  const body = JSON.stringify({attempt:ATTEMPT, student:$('#name').value||'Alina', homework:HOMEWORK, lessonDate:LESSON_DATE, task, text, total:`${total} of ${possible}`, missed:[...missed].join(', ')});
+  queue = queue.then(()=>send(body)).catch(()=>{});
+  updateMsg();
+}
+let queue = Promise.resolve();
+function send(body){
+  const go = ()=>fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+  return go().catch(()=>new Promise(r=>setTimeout(r,1500)).then(go)).catch(()=>{});
+}
+
+/* TASK 1 */
+let t1choice='';
+document.querySelectorAll('#t1opts .opt').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#t1opts .opt').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel'); t1choice=b.dataset.v; $('#t1done').disabled=false;
+});
+$('#t1done').onclick=()=>{
+  const what=$('#t1what').value.trim();
+  const txt = t1choice + (what? ' — '+what : '');
+  $('#t1box').classList.add('hidden');
+  const a=$('#t1answer'); a.classList.remove('hidden'); a.innerHTML='<b>Your answer:</b> '+esc(txt);
+  $('#rest').classList.remove('hidden');
+  steps.forEach(s=>$('#nav-'+s).classList.remove('locked'));
+  markDone('s1'); post('Task 1', txt);
+  $('#s3').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{const f=document.querySelector('#who button'); if(f) f.classList.add('pulse');},500);
+};
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* TASK 3 */
+const R='The reader', F='Alina and her friends';
+const T3 = [
+  {l:'…feels sad because of the painter\'s story.', a:R},
+  {l:'…want to see Monet\'s water lilies in a real museum.', a:F},
+  {l:'…love the bright colours in the painting.', a:F},
+  {l:'…has a copy of the painting in the kitchen.', a:R},
+  {l:'…sees a party of girls in it, not a war.', a:R},
+  {l:'…think some faces in old paintings look a bit scary.', a:F},
+  {l:'…likes Macke the most.', a:R},
+  {l:'…go to galleries in Charlotte on weekends.', a:F},
+];
+const order=[[R,F],[F,R],[R,F],[F,R],[F,R],[R,F],[F,R],[R,F]];
+$('#who').innerHTML = T3.map((x,i)=>`<div class="who-item"><div class="who-line">${esc(x.l)}</div><div class="btnrow" data-i="${i}">${order[i].map(o=>`<button class="opt" data-v="${o}">${o==R?'The reader (one person)':'Alina and her friends (several)'}</button>`).join('')}</div><div class="fb" id="fb3-${i}"></div></div>`).join('');
+let t3n=0,t3r=0; const t3log=[];
+document.querySelectorAll('#who .btnrow').forEach(row=>{
+  row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(row.dataset.done) return; row.dataset.done=1;
+    const i=+row.dataset.i, x=T3[i], ok=b.dataset.v===x.a;
+    row.querySelectorAll('button').forEach(o=>{o.disabled=true; if(o.dataset.v===x.a) o.classList.add('right');});
+    if(!ok) b.classList.add('wrong');
+    const verb = x.l.replace('…','').split(' ')[0];
+    const fb=$('#fb3-'+i); fb.className='fb '+(ok?'ok':'bad');
+    fb.textContent = (ok?'Right: ':'It\'s "'+x.a+'": ') + (x.a===R? `one person → "${verb}" ends in -s.` : `several people → "${verb}", no -s.`);
+    t3n++; if(ok) t3r++; else missed.add('he/she + verb-s');
+    t3log.push(`${i+1}${ok?'✓':'✗'}`);
+    if(t3n===T3.length){ total+=t3r; possible+=T3.length; $('#t3score').textContent=`${t3r}/${T3.length}`; markDone('s3'); post('Task 2', `${t3r}/${T3.length} · ${t3log.join(' ')}`); }
+  });
+});
+
+/* TASK 4 */
+const T4 = [
+  {ru:'Какая картина тебе нравится больше всего?', m:'Which painting do you like the most?', acc:['which painting do you like the most','which painting do you like most','what painting do you like the most'], p:'the most'},
+  {ru:'Я никогда не была в Юте.', m:"I've never been to Utah.", acc:["i've never been to utah","i have never been to utah"], p:"I've never been to"},
+  {ru:'Мой английский сильно изменился.', m:'My English has changed a lot.', acc:['my english has changed a lot','my english has really changed','my english has changed so much'], p:'has changed'},
+  {ru:'Извини, фото не в фокусе.', m:"Sorry, the photo's out of focus.", acc:["sorry the photo's out of focus","sorry the photo is out of focus","sorry the picture is out of focus","sorry the picture's out of focus","sorry the photo is a bit out of focus"], p:'out of focus'},
+  {ru:'В мае мы хотим арендовать дом на колёсах.', m:'We want to rent an RV in May.', acc:['we want to rent an rv in may','in may we want to rent an rv',"we'd like to rent an rv in may",'we want to rent an rv for may'], p:'rent an RV'},
+  {ru:'Я коплю на поездку в Россию.', m:"I'm saving up for a trip to Russia.", acc:["i'm saving up for a trip to russia","i am saving up for a trip to russia"], p:'save up for'},
+  {ru:'Подожди, я запуталась. Почему Денвер?', m:"Wait, you've lost me. Why Denver?", acc:["wait you've lost me why denver","wait you have lost me why denver"], p:"You've lost me"},
+];
+$('#tr').innerHTML = T4.map((x,i)=>`<div class="tr-item"><div class="tr-ru">${i+1}. ${x.ru}</div><input type="text" id="tr-${i}" autocomplete="off" autocapitalize="sentences"><div class="model hidden" id="trm-${i}"></div></div>`).join('');
+const norm = s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?;:—–-]/g,' ').replace(/\s+/g,' ').trim();
+$('#t4check').onclick=()=>{
+  let r=0; const log=[];
+  T4.forEach((x,i)=>{
+    const inp=$('#tr-'+i), v=inp.value.trim(), ok=x.acc.map(norm).includes(norm(v));
+    if(ok){ r++; inp.classList.add('ok'); } else missed.add(x.p);
+    inp.disabled=true;
+    const m=$('#trm-'+i); m.classList.remove('hidden');
+    m.innerHTML = (ok?'✓ ':'Model: ') + esc(x.m) + ` · <a class="hear" href="${yg(x.p)}" target="_blank" rel="noopener">Hear it</a>`;
+    log.push(`${i+1}. ${v||'—'}`);
+  });
+  total+=r; possible+=T4.length;
+  $('#t4score').textContent=`${r}/${T4.length} match the model. Different but correct? That's fine too.`;
+  $('#t4check').disabled=true; markDone('s4'); post('Task 3', log.join('\n'));
+};
+
+/* TASK 5 */
+$('#t5send').onclick=()=>{
+  const v=$('#t5').value.trim(); if(!v){ $('#t5').focus(); return; }
+  const c=$('#t5chat'); c.classList.remove('hidden');
+  c.innerHTML=`<div class="msg me"><div class="who">Alina</div>${esc(v).replace(/\n/g,'<br>')}</div><div class="msg"><div class="who w-kate">Kate</div>Love it! 😍 Can I send this to my sister?</div><div class="msg"><div class="who w-jess">Jess</div>May, come faster! 🏜️🚐</div>`;
+  $('#t5send').textContent='Update my post'; markDone('s5'); post('Task 4', v);
+};
+
+/* TASK 6 */
+$('#t6done').onclick=()=>{
+  markDone('s6'); post('Task 5', $('#t6').value.trim()||'—');
+  $('#finalScore').innerHTML=`<b>${total} of ${possible}</b> right first time`;
+  $('#missedBox').innerHTML = missed.size? `<p><b>Worth another look:</b></p><ul class="missed">${[...missed].map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'';
+  $('#s7').scrollIntoView({behavior:'smooth'});
+};
+
+function updateMsg(){
+  const n=$('#name').value||'Alina';
+  $('#msgout').textContent = `Homework "Utah in May" — ${n}\nScore: ${total} of ${possible}\n` +
+    (missed.size? `Worth another look: ${[...missed].join(', ')}\n`:'') +
+    `\nTask 1: ${cells['Task 1']||'—'}\n\nMy road trip story:\n${cells['Task 4']||'—'}\n\nMessage to the dog's owner:\n${cells['Task 5']||'—'}\n\nTranslations:\n${cells['Task 3']||'—'}`;
+}
+$('#name').oninput=updateMsg; updateMsg();
+$('#copy').onclick=()=>{
+  const t=$('#msgout').textContent;
+  (navigator.clipboard? navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('#copy').textContent='Copied ✓').catch(()=>{
+    const r=document.createRange(); r.selectNodeContents($('#msgout')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $('#copy').textContent='Selected: copy it';
+  });
+};
+</script>
+</body>
+</html>
