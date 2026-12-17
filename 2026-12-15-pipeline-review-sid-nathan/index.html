@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline review: steal Sid's lines</title>
+<style>
+:root{
+  --ink:#1d2433; --muted:#6b7385; --paper:#f6f4ef; --card:#ffffff; --line:#e4e0d6;
+  --blue:#2f6fd6; --blue-soft:#e6eefc; --accent:#c9822b;
+  --ok:#2e8b57; --ok-soft:#e3f4ea; --bad:#c0392b; --bad-soft:#fbe7e4;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+.top{position:sticky;top:0;z-index:20;background:#1d2433;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.top .row{display:flex;align-items:center;gap:10px;padding:8px 14px;max-width:1100px;margin:0 auto}
+.top .brand{font-weight:700;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stops{display:flex;gap:6px}
+.stop{width:28px;height:28px;border-radius:50%;border:2px solid #56607a;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#aab2c5}
+.stop.on{border-color:#fff;color:#fff}
+.stop.done{background:#fff;color:#1d2433;border-color:#fff}
+.looking{display:none;background:var(--blue);color:#fff;padding:10px 14px}
+.looking.show{display:block}
+.looking .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.looking .q{font-size:17px;font-weight:700;flex:1 1 260px}
+.looking .h{font-size:14px;opacity:.9;font-weight:400;display:block;margin-top:2px}
+.looking button{border:1.5px solid #fff;background:transparent;color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.t.showme{outline:2px solid var(--blue);outline-offset:2px;background:var(--blue-soft)}
+.turn.nathan .say{color:#8a8f9c}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 80px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:22px}
+.hero p{margin:6px 0;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;scroll-margin-top:150px}
+.card h2{margin:0 0 4px;font-size:19px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.hidden{display:none!important}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;background:#1d2433;color:#fff;margin:6px 6px 0 0}
+.btn.ghost{background:#fff;color:#1d2433;border:1.5px solid #1d2433}
+.btn:disabled{opacity:.4;cursor:default}
+.choice{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.choice.sel{border-color:var(--blue);background:var(--blue-soft)}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{margin-top:8px;font-size:15px}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.muted{color:var(--muted);font-size:14px}
+/* dialogue */
+.layout{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.layout.two{grid-template-columns:1fr 330px}.side{position:sticky;top:130px;align-self:start;max-height:calc(100vh - 145px);overflow:auto}}
+.dialog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;scroll-margin-top:110px}
+.turn{padding:10px 0;border-bottom:1px solid #f0ede6}
+.turn:last-child{border-bottom:0}
+.who{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.who.s{color:var(--blue)} .who.n{color:var(--accent)}
+.say.tappable{cursor:pointer}
+.t{border-radius:4px;transition:background .15s}
+.t.found{background:#eef0f4;box-shadow:inset 0 -2px 0 #9aa3b5}
+.badge{display:inline-block;font-size:11px;font-weight:700;background:#1d2433;color:#fff;border-radius:9px;padding:0 6px;margin-left:3px;vertical-align:2px}
+.fn{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fn.active{border-color:var(--blue);background:var(--blue-soft)}
+.fn h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.fn .cnt{color:var(--muted);font-weight:600;white-space:nowrap}
+.fn .hint{font-size:13px;color:var(--blue);margin-top:2px}
+.fn ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.fn li{margin:4px 0}
+.fn li .mean{display:block;color:var(--muted);font-size:13px}
+.fn button.pick{margin-top:6px;font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;font-weight:600}
+.status{min-height:22px;font-size:15px;margin:8px 0}
+.status.no{color:var(--bad)} .status.ok{color:var(--ok)}
+.pulse{animation:pulse 1.2s ease 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,111,214,.5)}100%{box-shadow:0 0 0 12px rgba(47,111,214,0)}}
+/* choose */
+.pick-row{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer;background:#fff}
+.pick-row.sel{border-color:var(--blue);background:var(--blue-soft)}
+.pick-row .box{flex:0 0 22px;height:22px;border:2px solid #9aa3b5;border-radius:6px;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.pick-row.sel .box{background:var(--blue);border-color:var(--blue)}
+.pick-row .txt{flex:1}
+.hear{font-size:13px;color:var(--blue);text-decoration:none;white-space:nowrap}
+.hear:hover{text-decoration:underline}
+textarea,input[type=text]{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue)}
+.orig{font-size:14px;color:var(--muted);margin:2px 0 6px}
+.mine{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.model{background:#f7f6f2;border-left:3px solid var(--accent);padding:8px 12px;margin-top:8px;font-size:15px;border-radius:0 8px 8px 0}
+details summary{cursor:pointer;color:var(--blue);font-weight:600;margin-top:8px}
+.msg{white-space:pre-wrap;background:#f7f6f2;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;max-height:320px;overflow:auto}
+.big{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row">
+    <div class="brand">Steal Sid's lines · pipeline review</div>
+    <div class="stops" id="stops"></div>
+  </div>
+  <div class="looking" id="looking"><div class="in"><div class="q" id="lookingTxt"></div><button id="showMe">Show me</button></div></div>
+</div>
+
+<main>
+  <div class="hero">
+    <h1>Steal Sid's lines</h1>
+    <p>You read this call in our lesson. This time, read it like a channel manager: Sid does your job, so his lines can become your lines on your next partner call.</p>
+    <p><b>By the end</b> you'll have your own set of ready lines for a pipeline review: how to open the call, ask about a deal, check a risk, offer help and close with next steps.</p>
+    <p class="muted">5 short tasks · about 20 minutes</p>
+  </div>
+
+  <!-- TASK 1 -->
+  <section class="card" id="task1">
+    <span class="tag">Task 1</span>
+    <h2>Read for the big picture</h2>
+    <p>Read the whole call. Then answer one question under the text: <b>what is Sid really trying to do on this call?</b></p>
+    <div id="t1done" class="fb hidden"></div>
+  </section>
+
+  <!-- TASK 2 header -->
+  <section class="card hidden" id="task2">
+    <span class="tag">Task 2</span>
+    <h2>Mine the call: what does Sid say when he…</h2>
+    <p>The blue bar at the top tells you what to find. Tap Sid's words in the call. Stuck? Tap "Show me".</p>
+  </section>
+
+  <div class="layout" id="layout">
+    <div>
+      <div class="dialog" id="dialog"></div>
+
+      <!-- Task 1 answer block -->
+      <div class="card" id="t1answer">
+        <p><b>Task 1.</b> What is Sid really trying to do on this call?</p>
+        <div id="t1opts"></div>
+        <div id="t1fb" class="fb"></div>
+        <button class="btn hidden" id="t1next">Done, go to Task 2</button>
+      </div>
+      <div class="status" id="t2status"></div>
+      <div class="card hidden" id="t2end">
+        <p class="big">All 6 lines found.</p>
+        <p>These are the lines a good channel manager uses on almost every partner call. Now pick the ones you'll actually say.</p>
+        <button class="btn" id="t2next">Go to Task 3</button>
+      </div>
+    </div>
+    <aside class="side hidden" id="side"></aside>
+  </div>
+
+  <!-- TASK 3 -->
+  <section class="card hidden" id="task3">
+    <span class="tag">Task 3</span>
+    <h2>Pick your three</h2>
+    <p>Think about the partner calls you'll have next week. Tick <b>three</b> lines you'll really say on those calls. "Hear it" plays each phrase in real videos.</p>
+    <div id="t3list"></div>
+    <p style="margin-top:14px"><b>Who's the call with, and what's the deal?</b></p>
+    <input type="text" id="t3who" placeholder="e.g. my partner who promised a PO, the deal that got stuck">
+    <div class="fb" id="t3fb"></div>
+    <button class="btn" id="t3next" disabled>Go to Task 4 (0/3)</button>
+  </section>
+
+  <!-- TASK 4 -->
+  <section class="card hidden" id="task4">
+    <span class="tag">Task 4</span>
+    <h2>Make Sid's lines yours</h2>
+    <p>Rewrite each of your three lines for your own call: your partner, your client, your deal. Keep Sid's phrase and change the rest. Then compare with the model.</p>
+    <div id="t4list"></div>
+    <button class="btn" id="t4next">Go to Task 5</button>
+  </section>
+
+  <!-- TASK 5 -->
+  <section class="card hidden" id="task5">
+    <span class="tag">Task 5</span>
+    <h2>Your pipeline review</h2>
+    <p>Remember the partner you told me about: he promised a PO, then the budget got cut. Write your next call with him as a short dialogue (8–12 lines). You're Sid, he's Nathan. Use your three lines, and any other lines from Sid you like.</p>
+    <p class="muted">In Friday's lesson we'll act out this call: I'll play your partner.</p>
+    <div id="t5mine" class="muted"></div>
+    <textarea id="t5text" rows="12" placeholder="You: Hey …, thanks for …&#10;Partner: …"></textarea>
+    <details><summary>See a model answer</summary>
+      <div class="model" id="t5model"></div>
+    </details>
+    <button class="btn" id="t5next">I'm done</button>
+  </section>
+
+  <!-- FINISH -->
+  <section class="card hidden" id="finish">
+    <span class="tag">Done</span>
+    <h2>Send it to your teacher</h2>
+    <p id="finScore"></p>
+    <p><b>Your name</b></p>
+    <input type="text" id="finName" value="Evgeny">
+    <p style="margin-top:12px">Your answers are already saved for your teacher. Just in case, copy this message and paste it into Telegram:</p>
+    <div class="msg" id="finMsg"></div>
+    <button class="btn" id="copyBtn">Copy</button>
+    <span class="muted" id="copyFb"></span>
+  </section>
+</main>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK = '2026-12-15-pipeline-review-sid-nathan';
+const LESSON_DATE = '2026-12-15';
+const ATTEMPT = Math.random().toString(36).slice(2,10);
+
+/* ---------- data ---------- */
+const FUNCS = [
+  {id:'time', title:'opens the call and shows he respects the partner\'s time', short:'Sid respects the partner\'s time', hint:'Look at Sid\'s very first lines.'},
+  {id:'status', title:'asks how a deal is going', short:'Sid asks how a deal is going', hint:'Look at the start of the Apex deal.'},
+  {id:'risk', title:'checks a risk without sounding worried', short:'Sid checks a risk', hint:'Look at the Meridian Health part: their champion is busy.'},
+  {id:'help', title:'offers his help', short:'Sid offers help', hint:'Look at Sid\'s very last question.'},
+  {id:'recap', title:'sums up who does what next', short:'Sid sums up next steps', hint:'Look at Sid\'s long line near the end.'}
+];
+// chunks: id, func, exact text in dialogue, meaning, youglish phrase, model (task 4)
+const CH = {
+  carve:{f:'time', text:'appreciate you carving out the time', mean:'thanks the partner for finding time in a busy week', yg:'carving out the time', line:'Totally get it, appreciate you carving out the time.', model:'Thanks for jumping on, I know it\'s the last week before the holidays. Appreciate you carving out the time.'},
+  dive:{f:'time', text:'Let’s dive straight in', mean:'no more small talk: the business part starts now', yg:'dive straight in', line:'Let’s dive straight in so I can get you back to your day.', model:'Let\'s dive straight in, I\'ve only got two deals to go through with you.'},
+  backday:{f:'time', text:'so I can get you back to your day', mean:'a promise to keep the call short', yg:'get you back to your day', line:'…so I can get you back to your day.', model:'Just three quick questions, so I can get you back to your day.'},
+  solid:{f:'status', text:'How solid are we feeling about that timeline?', mean:'how sure is the partner about the closing date ("we" makes it softer)', yg:'how solid', line:'How solid are we feeling about that timeline?', model:'You\'ve got the Dubai deal closing in January. How solid are we feeling about that timeline?'},
+  pulse:{f:'status', text:'What’s the pulse check there?', mean:'a quick "so, how is it going?" about one deal', yg:'pulse check', line:'What’s the pulse check there?', model:'The renewal with the bank has been quiet for a month. What\'s the pulse check there?'},
+  dark:{f:'risk', text:'Did they go dark on us?', mean:'did the client stop answering?', yg:'go dark', line:'Did they go dark on us?', model:'No reply since GITEX. Did they go dark on us?'},
+  single:{f:'risk', text:'are we single-threaded with this champion?', mean:'is this one person our only contact in the client\'s company?', yg:'single threaded', line:'…or are we single-threaded with this champion?', model:'Do we know anyone in their finance team, or are we single-threaded with the IT manager?'},
+  loop:{f:'help', text:'do you need me to loop in our deal desk', mean:'should I bring another team into the conversation?', yg:'loop in', line:'Do you need me to loop in our deal desk to expedite the redline turnaround?', model:'Do you need me to loop in our solutions engineer for the demo next week?'},
+  plate:{f:'help', text:'Anything else I can take off your plate right now?', mean:'can I do some of your work for you?', yg:'off your plate', line:'Anything else I can take off your plate right now?', model:'I\'ll prepare the quote for them. Anything else I can take off your plate right now?'},
+  recapc:{f:'recap', text:'So just to recap next steps', mean:'starts the summary at the end of the call', yg:'just to recap', line:'So just to recap next steps: …', model:'So just to recap next steps: you send me the PO by Friday, and I get the licences ready.'},
+  nudge:{f:'recap', text:'I’m going to nudge our legal team', mean:'he will gently remind someone to act', yg:'nudge', line:'I’m going to nudge our legal team on the Apex redlines.', model:'I\'m going to nudge our finance team on the discount, so you have it by Monday.'},
+  posted:{f:'recap', text:'keep me posted on how the Apex contract review goes', mean:'"tell me the news as soon as something changes"', yg:'keep me posted', line:'…keep me posted on how the Apex contract review goes.', model:'Talk to their CFO and keep me posted on how the budget meeting goes.'}
+};
+const ORDER = ['carve','solid','dark','plate','nudge','posted'];
+
+// dialogue: [speaker, text]; target chunks marked {id}
+const DIALOG = [
+ ['N','Nathan, partner','Hey Sid, good to see you. Crazy week on our end, so thanks for keeping this to thirty minutes.'],
+ ['S','Sid, Partner Manager','Totally get it, {carve}. {dive} {backday}. I’ve got the CRM pulled up here. My goal today is just to run through the Q4 commits, see where things might be stuck, and figure out what resources you need from my side to get these over the line. Sound good?'],
+ ['N','Nathan','Sounds like a plan. Where do you want to start?'],
+ ['S','Sid','Let’s look at the Apex Logistics deal first. You’ve got it marked as "Commit" for 80K, closing at the end of the month. {solid}'],
+ ['N','Nathan','Honestly, I’m still confident it’ll close this quarter, though end of the month might be tight. They’re happy with the scope, and technical sign-off is done. It’s just sitting with their legal team right now.'],
+ ['S','Sid','Okay, good to know. When you say it’s with legal, have they actually redlined the MSA yet, or is it still in the queue? Sometimes their procurement cycle drags out if we don\'t stay on top of it.'],
+ ['N','Nathan','We got the first round of redlines back yesterday. Nothing major—mostly standard liability stuff. Our legal team is reviewing it today.'],
+ ['S','Sid','Great. Just to be safe, should we push the close date out by a week in the system so we don\'t get caught off guard on our forecast call? Also, {loop} to expedite the redline turnaround?'],
+ ['N','Nathan','Yeah, actually, giving it a one-week buffer makes sense. And if your legal team can turn it around by Friday, we’re golden.'],
+ ['S','Sid','Makes sense, I\'ll flag that internally today. Next up is Meridian Health. This one has been sitting in "Discovery" for about six weeks now. {pulse} {dark}'],
+ ['N','Nathan','Not completely dark, just slow. Our main champion got pulled into an internal restructuring project, so we lost a bit of momentum.'],
+ ['S','Sid','Got it. It happens. Do we have visibility into anyone else on the buying committee, or {single}'],
+ ['N','Nathan','Right now, we’re pretty reliant on him.'],
+ ['S','Sid','Here’s a thought—we actually just published a case study with another healthcare provider that tackled a similar compliance issue. What if I ghostwrite a quick note for you to send to their VP of Operations, using that case study as a hook? It might help us multithread the account while your main contact is underwater.'],
+ ['N','Nathan','I like that idea. Send over the blurb and the PDF, and I’ll tailor it and get it out tomorrow morning.'],
+ ['S','Sid','Will do. Let’s quickly touch on the two smaller renewals—looks like they’re both on autopilot?'],
+ ['N','Nathan','Yeah, POs are already being processed. No issues there.'],
+ ['S','Sid','Awesome. {recapc}: {nudge} on the Apex redlines so you have them by Friday, and I’ll send over that healthcare case study for Meridian this afternoon. On your end, you\'re going to reach out to the VP at Meridian and {posted}. {plate}'],
+ ['N','Nathan','No, that covers it. Appreciate the backup, Sid.'],
+ ['S','Sid','Anytime. Speak next week!']
+];
+// source capitalisation fixes inside chunks: "do you need me" appears as "do you need me" in source after "Also,"
+CH.loop.text='do you need me to loop in our deal desk';
+
+/* ---------- sheet ---------- */
+let queue = Promise.resolve();
+let score = {first:0, total:0, missed:[]};
+function send(task, text){
+  const payload = {attempt:ATTEMPT, student:(document.getElementById('finName')||{}).value||'Evgeny', homework:HOMEWORK, lessonDate:LESSON_DATE, task, text, total:score.first+' of '+score.total+' right first time', missed:score.missed.join('; ')};
+  const post = () => fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  queue = queue.then(()=>post().catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>post().catch(()=>{}))));
+}
+
+/* ---------- stops ---------- */
+const stopsEl = document.getElementById('stops');
+for(let i=1;i<=5;i++){const d=document.createElement('div');d.className='stop';d.id='stop'+i;d.textContent=i;stopsEl.appendChild(d);}
+function setStop(n){for(let i=1;i<=5;i++){const s=document.getElementById('stop'+i);s.classList.toggle('done',i<n);s.classList.toggle('on',i===n);}}
+setStop(1);
+function go(id){const el=document.getElementById(id);el.classList.remove('hidden');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),50);}
+
+/* ---------- render dialogue ---------- */
+const dlg = document.getElementById('dialog');
+DIALOG.forEach(([sp,name,txt])=>{
+  const t=document.createElement('div');t.className='turn'+(sp==='N'?' nathan':'');
+  const html = txt.replace(/\{(\w+)\}/g,(m,id)=>ORDER.includes(id)?`<span class="t" data-id="${id}">${CH[id].text}</span>`:CH[id].text);
+  t.innerHTML=`<div class="who ${sp==='S'?'s':'n'}">${name}</div><div class="say">${html}</div>`;
+  dlg.appendChild(t);
+});
+
+/* ---------- task 1 ---------- */
+const T1 = [
+  {t:'To sell Nathan a new product for his clients', ok:false, fb:'Not really: Sid doesn\'t offer any new product. Look at what he does with each deal.'},
+  {t:'To find where Nathan\'s deals are stuck and help move them forward', ok:true, fb:'Yes. He goes deal by deal, finds the risk (legal, a quiet champion) and offers his help with each one.'},
+  {t:'To check Nathan\'s numbers and report problems to his own boss', ok:false, fb:'Not quite: he does look at the CRM, but every time he finds a problem, he offers help instead of reporting it.'}
+];
+let t1Answered=false;
+const t1opts=document.getElementById('t1opts');
+T1.forEach((o,i)=>{
+  const b=document.createElement('button');b.className='choice';b.textContent=o.t;
+  b.onclick=()=>{
+    if(t1Answered) return; t1Answered=true;
+    score.total++; if(o.ok) score.first++; else score.missed.push('Task 1: the goal of the call');
+    [...t1opts.children].forEach((c,j)=>{if(T1[j].ok)c.classList.add('right');});
+    if(!o.ok) b.classList.add('wrong');
+    const fb=document.getElementById('t1fb'); fb.textContent=o.fb; fb.className='fb '+(o.ok?'ok':'no');
+    document.getElementById('t1next').classList.remove('hidden');
+    send('Task 1', (o.ok?'✓ ':'✗ ')+o.t);
+    t1choice=o.t;
+  };
+  t1opts.appendChild(b);
+});
+let t1choice='';
+document.getElementById('t1next').onclick=()=>{
+  document.getElementById('t1answer').classList.add('hidden');
+  const d=document.getElementById('t1done');d.classList.remove('hidden');d.className='fb';d.innerHTML='Your answer: <i>'+t1choice+'</i>';
+  setStop(2); startT2();
+};
+
+/* ---------- task 2 ---------- */
+const side=document.getElementById('side');
+let active=null, found={}, wrongTaps=0, firstTry={};
+function itemsOf(f){return ORDER.filter(id=>CH[id].f===f);}
+function renderSide(){
+  side.innerHTML='';
+  FUNCS.forEach(fn=>{
+    const ids=itemsOf(fn.id), n=ids.filter(id=>found[id]).length;
+    const box=document.createElement('div');box.className='fn'+(active===fn.id?' active':'');box.id='fn-'+fn.id;
+    let h=`<h3><span>Sid ${fn.title}</span><span class="cnt">${n}/${ids.length}</span></h3>`;
+    if(active===fn.id) h+=`<div class="hint">${window.innerWidth>=860?'← find it in the call':'↓ find it in the call'}</div>`;
+    const got=ids.filter(id=>found[id]);
+    if(got.length){h+='<ul>'+got.map(id=>`<li>“${CH[id].text}” <span class="badge">${ORDER.indexOf(id)+1}</span><span class="mean">${CH[id].mean}</span></li>`).join('')+'</ul>';}
+    if(n<ids.length && active!==fn.id) h+=`<button class="pick" data-f="${fn.id}">Look for this</button>`;
+    box.innerHTML=h; side.appendChild(box);
+  });
+  side.querySelectorAll('button.pick').forEach(b=>b.onclick=(e)=>{e.stopPropagation();setActive(b.dataset.f);});
+}
+function setActive(f){
+  active=f; renderSide();
+  const fn=FUNCS.find(x=>x.id===f), ids=itemsOf(f), n=ids.filter(id=>found[id]).length;
+  document.getElementById('lookingTxt').innerHTML=`🔎 Find where Sid ${fn.title} (${n+1}/${ids.length})<span class="h">${fn.hint} Only Sid's lines count.</span>`;
+  document.getElementById('looking').classList.add('show');
+}
+function startT2(){
+  document.getElementById('task2').classList.remove('hidden');
+  side.classList.remove('hidden');
+  document.getElementById('layout').classList.add('two');
+  document.querySelectorAll('.say').forEach(s=>s.classList.add('tappable'));
+  setActive('time');
+  // on phones the list sits above the text
+  if(window.innerWidth<860){document.getElementById('layout').insertBefore(side,document.getElementById('layout').firstChild);}
+  setTimeout(()=>{document.getElementById('task2').scrollIntoView({behavior:'smooth',block:'start'});
+    const a=document.getElementById('fn-time'); if(a){a.classList.add('pulse');}},60);
+}
+dlg.addEventListener('click',e=>{
+  if(!active) return;
+  const st=document.getElementById('t2status');
+  const span=e.target.closest('.t');
+  if(span && found[span.dataset.id]){st.textContent='You\'ve already found that one.';st.className='status';return;}
+  if(span && CH[span.dataset.id].f===active){
+    const id=span.dataset.id; found[id]=true;
+    if(firstTry[active]===undefined) firstTry[active]=true;
+    span.classList.remove('showme'); span.classList.add('found'); span.insertAdjacentHTML('beforeend',`<span class="badge">${ORDER.indexOf(id)+1}</span>`);
+    st.textContent='✓ Found: '+CH[id].mean; st.className='status ok';
+    const left=itemsOf(active).filter(x=>!found[x]);
+    if(left.length){setActive(active);}
+    else{
+      const next=FUNCS.find(fn=>itemsOf(fn.id).some(x=>!found[x]));
+      if(next) setActive(next.id); else finishT2();
+    }
+    return;
+  }
+  if(span){
+    const other=FUNCS.find(fn=>fn.id===CH[span.dataset.id].f);
+    st.textContent=`Not this one: that's where ${other.short.replace('Sid ','Sid ')}. Try again.`;
+  } else {
+    st.textContent='Not this one. Look for Sid\'s exact words that do this job.';
+  }
+  st.className='status no'; wrongTaps++;
+  if(!score.missed.includes('Task 2: '+FUNCS.find(f=>f.id===active).short)) score.missed.push('Task 2: '+FUNCS.find(f=>f.id===active).short);
+  firstTry[active]=false;
+});
+document.getElementById('showMe').onclick=()=>{
+  if(!active) return;
+  const id=itemsOf(active).find(x=>!found[x]); if(!id) return;
+  document.querySelectorAll('.t.showme').forEach(x=>x.classList.remove('showme'));
+  const el=document.querySelector(`.t[data-id="${id}"]`); el.classList.add('showme');
+  firstTry[active]=false;
+  const lbl='Task 2: '+FUNCS.find(f=>f.id===active).short; if(!score.missed.includes(lbl)) score.missed.push(lbl);
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  const st=document.getElementById('t2status'); st.textContent='It\'s the marked line. Tap it to add it to your list.'; st.className='status';
+};
+function finishT2(){
+  active=null; renderSide();
+  document.getElementById('looking').classList.remove('show');
+  FUNCS.forEach(fn=>{score.total++; if(firstTry[fn.id]!==false) score.first++;});
+  document.getElementById('t2status').textContent='';
+  document.getElementById('t2end').classList.remove('hidden');
+  send('Task 2', `All 6 lines found, ${wrongTaps} wrong tap(s)`);
+  setTimeout(()=>document.getElementById('t2end').scrollIntoView({behavior:'smooth',block:'center'}),50);
+}
+document.getElementById('t2next').onclick=()=>{setStop(3);renderT3();go('task3');};
+
+/* ---------- task 3 ---------- */
+let chosen=[];
+function yg(p){return 'https://youglish.com/pronounce/'+encodeURIComponent(p).replace(/%20/g,'%20')+'/english';}
+function renderT3(){
+  const box=document.getElementById('t3list'); box.innerHTML='';
+  ORDER.forEach(id=>{
+    const r=document.createElement('div');r.className='pick-row';
+    r.innerHTML=`<div class="box">✓</div><div class="txt">${CH[id].text}<br><span class="muted">${CH[id].mean}</span></div><a class="hear" href="${yg(CH[id].yg)}" target="_blank" rel="noopener">Hear it ▸</a>`;
+    r.onclick=(e)=>{
+      if(e.target.closest('a')) return;
+      const i=chosen.indexOf(id);
+      if(i>=0){chosen.splice(i,1);r.classList.remove('sel');}
+      else{ if(chosen.length>=3){const f=document.getElementById('t3fb');f.textContent='Three is enough: untick one to swap it.';f.className='fb';return;}
+        chosen.push(id);r.classList.add('sel');}
+      document.getElementById('t3fb').textContent='';
+      const b=document.getElementById('t3next');b.disabled=chosen.length!==3;b.textContent=`Go to Task 4 (${chosen.length}/3)`;
+    };
+    box.appendChild(r);
+  });
+}
+document.getElementById('t3next').onclick=()=>{
+  const who=document.getElementById('t3who').value.trim();
+  send('Task 3', 'Chosen: '+chosen.map(id=>CH[id].text).join(' | ')+(who?'\nCall with: '+who:''));
+  setStop(4); renderT4(); go('task4');
+};
+
+/* ---------- task 4 ---------- */
+function renderT4(){
+  const box=document.getElementById('t4list'); box.innerHTML='';
+  chosen.forEach((id,i)=>{
+    const d=document.createElement('div');d.className='mine';
+    d.innerHTML=`<b>${i+1}. ${CH[id].text}</b> <a class="hear" href="${yg(CH[id].yg)}" target="_blank" rel="noopener">Hear it ▸</a>
+      <div class="orig">Sid: “${CH[id].line}”</div>
+      <textarea rows="2" id="t4-${id}" placeholder="Your line for your call"></textarea>
+      <details><summary>See a model</summary><div class="model">${CH[id].model}</div></details>`;
+    box.appendChild(d);
+  });
+}
+document.getElementById('t4next').onclick=()=>{
+  const lines=chosen.map(id=>CH[id].text+' → '+(document.getElementById('t4-'+id).value.trim()||'(empty)'));
+  send('Task 4', lines.join('\n'));
+  setStop(5);
+  document.getElementById('t5mine').innerHTML='Your three: '+chosen.map(id=>'<i>'+CH[id].text+'</i>').join(' · ');
+  go('task5');
+};
+
+/* ---------- task 5 ---------- */
+document.getElementById('t5model').innerHTML=`<b>Me:</b> Hey, appreciate you carving out the time. I know it's a crazy week.<br>
+<b>Partner:</b> No worries. What's up?<br>
+<b>Me:</b> Let's dive straight in. Last month you promised me a PO for the 50 licences. What's the pulse check there?<br>
+<b>Partner:</b> Honestly, not great. Their budget got cut for Q1.<br>
+<b>Me:</b> I see. Did they go dark on us, or are they still talking to you?<br>
+<b>Partner:</b> They still reply, just slowly.<br>
+<b>Me:</b> Are we single-threaded with the IT manager, or do you know anyone in finance?<br>
+<b>Partner:</b> Just him, to be honest.<br>
+<b>Me:</b> Okay. Do you need me to loop in our finance team? We could look at a smaller first order.<br>
+<b>Partner:</b> That could work.<br>
+<b>Me:</b> So just to recap next steps: I'm going to nudge our finance team on the smaller deal, and you keep me posted on their budget meeting. Anything else I can take off your plate right now?<br>
+<b>Partner:</b> No, that's it. Thanks!`;
+document.getElementById('t5next').onclick=()=>{
+  const txt=document.getElementById('t5text').value.trim();
+  send('Task 5', txt||'(empty)');
+  setStop(6); buildFinish(); go('finish');
+};
+
+/* ---------- finish ---------- */
+function buildFinish(){
+  document.getElementById('finScore').innerHTML=`<span class="big">${score.first} of ${score.total} right first time</span>`+(score.missed.length?`<br><span class="muted">Worth another look: ${score.missed.join('; ')}</span>`:'');
+  updateMsg();
+}
+function updateMsg(){
+  const name=document.getElementById('finName').value.trim()||'Evgeny';
+  const who=document.getElementById('t3who').value.trim();
+  const m=`Homework: Steal Sid's lines (lesson ${LESSON_DATE})\nFrom: ${name}\nScore: ${score.first} of ${score.total} right first time\n\nMy three lines:\n`+
+    chosen.map(id=>'• '+CH[id].text+'\n  → '+(document.getElementById('t4-'+id).value.trim()||'(empty)')).join('\n')+
+    (who?`\n\nThe call is with: ${who}`:'')+`\n\nMy pipeline review:\n${document.getElementById('t5text').value.trim()||'(empty)'}`;
+  document.getElementById('finMsg').textContent=m;
+}
+document.getElementById('finName').addEventListener('input',updateMsg);
+document.getElementById('copyBtn').onclick=()=>{
+  const t=document.getElementById('finMsg').textContent;
+  const done=()=>{document.getElementById('copyFb').textContent='Copied. Paste it into Telegram.';};
+  try{navigator.clipboard.writeText(t).then(done,()=>{fallback(t);done();});}catch(e){fallback(t);done();}
+};
+function fallback(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}
+window.addEventListener('resize',()=>{if(active) renderSide();});
+</script>
+</body>
+</html>
