@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Before the tournament · has worn out</title><style>
+:root{--bg:#f1f4ee;--card:#fffdf8;--ink:#1d2a24;--soft:#5b6a62;--line:#dde3d6;--sel:#2f6fa8;--selbg:#e4eef8;--ok:#1f8a4c;--okbg:#e3f4ea;--bad:#c4372d;--badbg:#fbe6e3;--accent:#c7782a;--court:#2f6b4f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:6;background:var(--court);color:#fff}
+.bar{padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:4px}
+.nav button{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;font-size:13px;background:#4c8468;color:#e6efe9;padding:0}
+.nav button.on{background:#fff;color:var(--ink);font-weight:700}
+.nav button.done{background:var(--accent);color:#fff}
+.nav button.done.on{box-shadow:0 0 0 2px #fff inset}
+.look{background:#fff;color:var(--ink);padding:6px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.look b{color:var(--sel)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px;margin:8px 0 4px}
+.goal{color:var(--soft);margin:0 0 8px}
+.tip{font-size:14px;color:var(--soft);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;scroll-margin-top:96px}
+.card h2{margin:0 0 4px;font-size:19px}
+.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.how{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.count{font-size:14px;color:var(--soft)}
+a{color:var(--sel)}
+.video{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.video .play{flex:none;width:54px;height:54px;border-radius:12px;background:#c4302b;color:#fff;display:grid;place-items:center;font-size:22px}
+.video small{display:block;color:var(--soft)}
+.q{margin:14px 0 4px;font-weight:600}
+textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
+input[type=text]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+textarea:focus,input:focus,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--sel);outline-offset:1px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;color:var(--ink)}
+.opt.picked{border-color:var(--sel);background:var(--selbg)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fit{border-top:1px dashed var(--line);padding:12px 0}
+.fit p{margin:0 0 8px}
+.note{display:block;font-size:14px;margin-top:5px}
+.note:empty{display:none}
+.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}.note.n{color:var(--soft)}
+.fb{font-size:14px;min-height:21px;margin-top:8px;color:var(--soft)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px;background:#e8eee9;border-radius:12px;padding:12px}
+.msg{max-width:92%;background:#fff;border-radius:12px;padding:8px 11px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.msg.me{align-self:flex-end;background:#dcebf8}
+.who{font-size:12px;font-weight:700;color:var(--soft)}
+.w{cursor:pointer;border-radius:4px}
+.w.flash{background:#ececec}
+.w.found{border-bottom:2px solid var(--ok)}
+.badge{display:inline-block;font-size:11px;font-weight:700;background:var(--ok);color:#fff;border-radius:999px;padding:0 6px;margin-left:2px;vertical-align:super}
+.nlist{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.nitem{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;min-height:44px;font-size:15px;color:var(--ink)}
+.nitem.sel{border-color:var(--sel);background:var(--selbg);box-shadow:0 0 0 2px var(--sel) inset}
+.nitem.got{border-color:var(--ok);background:var(--okbg);cursor:default}
+.nitem small{display:block;color:var(--soft);font-size:13px}
+.def{background:#f1f5f9;border-radius:10px;padding:10px 12px;margin:6px 0 12px}
+.stem{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.stem input{flex:1 1 200px}
+.item{font-size:14px;color:var(--soft);margin-bottom:4px}
+table.heard{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+table.heard td{vertical-align:top;padding:6px 6px;border-top:1px solid var(--line)}
+table.heard td.l{text-align:right;width:45%}
+.src{font-size:12px;color:var(--soft);font-style:italic}
+.tf3{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tf3 .opt{flex:1 1 150px;font-size:14px;text-align:center}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--sel);font-weight:600}
+.model{background:#f1f5f9;border-radius:10px;padding:10px;margin-top:8px}
+.big{font-size:22px;font-weight:700}
+ul.miss{margin:6px 0;padding-left:20px}
+pre{white-space:pre-wrap;background:#f1f5f9;border-radius:10px;padding:10px;font:inherit;font-size:14px}
+@media (max-width:480px){.nav button{width:27px;height:27px}.bar b{font-size:14px}h1{font-size:21px}table.heard{font-size:14px}table.heard td.l{width:42%}}
+</style></head>
+<body>
+<div class="top">
+  <div class="bar"><b>Before the tournament</b><div class="nav" id="nav"></div></div>
+  <div class="look hidden" id="look"></div>
+</div>
+<main>
+<h1>Before the tournament</h1>
+<p class="goal">This homework is about our lesson on 18 December. By the end you can use all 8 expressions accurately: the right meaning, the right words around them, and none of the typical mistakes. About 15 minutes.</p>
+<p class="tip">You can open the tasks in any order with the numbers at the top. Task 1 is a good place to start: it has all the expressions.</p>
+
+<!-- ===== Task 1 ===== -->
+<section class="card task" id="t1">
+  <div class="lab">Task 1 · Watch and read</div>
+  <h2>A chat with your coach</h2>
+  <p class="how">First, watch this short video (20 seconds, no words) and answer two questions. There are no right or wrong answers here.</p>
+  <a class="video" href="https://www.youtube.com/shorts/AliVYch-3vE" target="_blank" rel="noopener"><span class="play">▶</span><span><b>Most annoying things in tennis</b><small>YouTube · 20 seconds · opens in a new tab</small></span></a>
+  <p class="q">1. Does bouncing the ball so many times really help the server — or does it just annoy the other player?</p>
+  <textarea id="v1" placeholder="Your opinion in one or two sentences"></textarea>
+  <p class="q">2. Should there be a rule that prevents this?</p>
+  <textarea id="v2" placeholder="Yes / no, and why"></textarea>
+
+  <p class="how" style="margin-top:18px">Now read the chat with your coach on the morning of 18 December.</p>
+  <div class="chat" id="chat1"></div>
+  <div id="a1box">
+    <p class="q">Is anything different from what really happened to you?</p>
+    <div class="opts" id="a1opts">
+      <button class="opt" data-v="Yes, it's all true">Yes, it's all true</button>
+      <button class="opt" data-v="Mostly true, but some details are different">Mostly true, but some details are different</button>
+    </div>
+    <div id="diffBox" class="hidden" style="margin-top:8px"><label for="diff">What's different? (optional)</label><textarea id="diff"></textarea></div>
+    <div class="row"><button class="btn" id="done1a" disabled>Done</button></div>
+  </div>
+  <p class="fb" id="ans1"></p>
+
+  <div id="notice" class="hidden">
+    <div class="lab" style="margin-top:14px">Task 1 · Part 2</div>
+    <h2>Find the expressions</h2>
+    <p class="how">Tap a Russian phrase in the list, then tap the English expression in the chat above. The phrase you're looking for stays at the top of the screen.</p>
+    <div class="row" style="margin-top:0"><span class="count" id="c1">0/7</span></div>
+    <div class="nlist" id="nlist"></div>
+    <p class="fb" id="fb1"></p>
+  </div>
+</section>
+
+<!-- ===== Task 2 ===== -->
+<section class="card task hidden" id="t2">
+  <div class="lab">Task 2 · Your kit</div>
+  <h2>Is your kit ready?</h2>
+  <div class="chat" style="margin-bottom:12px"><div class="msg"><div class="who">Coach</div>Is your kit OK for tomorrow? Tell me what's wrong with it.</div></div>
+  <p class="how">Write your reply to the coach, line by line. Each line needs one expression from our lesson. In the first lines, the first letters help you; then the help gets smaller. Then press Check.</p>
+  <p class="how">🔊 Hear them: <a id="hk1" target="_blank" rel="noopener">has worn out</a> · <a id="hk2" target="_blank" rel="noopener">handle</a> · <a id="hk3" target="_blank" rel="noopener">slippery</a> · <a id="hk4" target="_blank" rel="noopener">blisters</a> · <a id="hk5" target="_blank" rel="noopener">prevent</a></p>
+  <div id="kit"></div>
+  <div class="row"><button class="btn" id="chk2">Check</button><span class="count" id="c2"></span></div>
+  <div id="reply2" class="hidden" style="margin-top:12px"><div class="chat"><div class="msg"><div class="who">Coach</div>Is your kit OK for tomorrow? Tell me what's wrong with it.</div><div class="msg me" id="reply2txt"></div></div></div>
+</section>
+
+<!-- ===== Task 3 ===== -->
+<section class="card task hidden" id="t3">
+  <div class="lab">Task 3 · Heard in real life</div>
+  <h2>Real people, real texts</h2>
+  <p class="how">These lines are from real texts on the internet, word for word. For each line, decide: what is the person talking about? You have one try for each line: once you tap, you can't change your answer.</p>
+  <div id="heard"></div>
+  <p class="how" style="margin-top:10px">🔊 Hear them: <a id="hr1" target="_blank" rel="noopener">such a relief</a> · <a id="hr2" target="_blank" rel="noopener">prevent injuries</a> · <a id="hr3" target="_blank" rel="noopener">has worn out</a></p>
+  <div class="row"><span class="count" id="c3"></span></div>
+</section>
+
+<!-- ===== Task 4 ===== -->
+<section class="card task hidden" id="t4">
+  <div class="lab">Task 4 · Translate</div>
+  <h2>A message to a friend</h2>
+  <p class="how">A friend has just started playing tennis and asks how you are. Translate your message into English, line by line. Write it yourself first, then check it with the model.</p>
+  <div id="trBox"></div>
+  <div class="row"><button class="btn" id="chk4">Check with the model</button><span class="count" id="c4"></span></div>
+  <p class="fb" id="fb4"></p>
+</section>
+
+<!-- ===== Task 5 ===== -->
+<section class="card task hidden" id="t5">
+  <div class="lab">Task 5 · Your story</div>
+  <h2>After the tournament</h2>
+  <div class="chat" style="margin-bottom:12px"><div class="msg"><div class="who">Coach</div>So, how did the tournament go? Tell me everything 🎾</div></div>
+  <p class="how">Write your reply: what happened before, during and after the tournament. Six to ten sentences is enough. You can look back at the other tasks. In our next lesson you'll tell this story out loud, so make it a story worth telling.</p>
+  <details id="help5"><summary>Need a start?</summary><div class="model">Before the first match, I …<br>During the warm-up, I noticed that …<br>It was such a relief when …</div></details>
+  <textarea id="story" style="min-height:180px;margin-top:10px"></textarea>
+  <div class="row"><button class="btn" id="send5">Send to the coach</button></div>
+  <div id="sent5" class="hidden" style="margin-top:12px"><div class="chat"><div class="msg"><div class="who">Coach</div>So, how did the tournament go? Tell me everything 🎾</div><div class="msg me" id="storyMsg"></div><div class="msg"><div class="who">Coach</div>Great story! Tell me more in our next lesson 👏</div></div>
+  <details><summary>See a model answer</summary><div class="model" id="model5"></div></details></div>
+</section>
+
+<!-- ===== Finish ===== -->
+<section class="card task hidden" id="t6">
+  <div class="lab">Finish</div>
+  <h2>Well done!</h2>
+  <p class="big" id="score"></p>
+  <p id="left" class="how"></p>
+  <div id="missBox"></div>
+  <p>Your answers have been saved for your teacher. If you want, copy the message below and send it in Telegram as well.</p>
+  <p><label for="name">Your name</label><br><input type="text" id="name" value="Vasily Fedyanin" style="max-width:320px"></p>
+  <pre id="msg"></pre>
+  <div class="row"><button class="btn" id="copy">Copy</button><span class="count" id="copied"></span></div>
+</section>
+</main>
+<script>
+const SHEET_URL='https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK='2026-12-18-worn-out-tournament',LESSON_DATE='2026-12-18';
+const attempt=Math.random().toString(36).slice(2,10);
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yg=q=>'https://youglish.com/pronounce/'+encodeURIComponent(q)+'/english';
+let sendQueue=Promise.resolve();
+const score={};const missed=[];const answers={};const done={};
+function totals(){let r=0,t=0;for(const k in score){r+=score[k][0];t+=score[k][1]}return [r,t]}
+function send(task,text){
+  answers[task]=text;
+  const [r,t]=totals();
+  const body=JSON.stringify({attempt,student:($('name')&&$('name').value)||'Vasily Fedyanin',homework:HOMEWORK,lessonDate:LESSON_DATE,task,text,total:`${r} of ${t}`,missed:[...new Set(missed)].join('; ')});
+  const post=()=>fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+  sendQueue=sendQueue.then(()=>post().catch(()=>new Promise(r=>setTimeout(r,1500)).then(post)).catch(e=>console.error(e)));
+}
+
+/* ---------- navigation: any task can be opened ---------- */
+const TABS=['1','2','3','4','5','✓'];let cur=1;
+TABS.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l;b.title=i<5?`Task ${i+1}`:'Finish';b.onclick=()=>show(i+1);$('nav').append(b)});
+function markDone(n){done[n]=1;paint()}
+function paint(){[...$('nav').children].forEach((b,i)=>{b.className=(done[i+1]?'done ':'')+(i+1===cur?'on':'')})}
+function show(n){
+  cur=n;document.querySelectorAll('.task').forEach(s=>s.classList.add('hidden'));
+  $('t'+n).classList.remove('hidden');paint();
+  setLook();
+  if(n===6)finish();
+  window.scrollTo({top:0});
+}
+function nextBtn(after,n){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.className='btn ghost';b.textContent=n<6?`Go to Task ${n}`:'Finish';b.onclick=()=>show(n);r.append(b);after.append(r)}
+
+/* ---------- Task 1: chat ---------- */
+const CHAT=[
+ ['Coach','Morning, Vasily! Any news about your visa?'],
+ ['me',"It's ready! They told me yesterday. I'm flying home today."],
+ ['Coach',"That's such a relief! Are you ready for tomorrow's tournament?"],
+ ['me','Almost. My grip tape has worn out, so the handle is slippery now.'],
+ ['Coach','Change it tonight. Fresh grip tape prevents blisters.'],
+ ['me','I bought new grip tape in Dubai 😄'],
+ ['Coach',"Good. And don't skip the warm-up. It prevents injuries."],
+ ['me','I know. I still remember my little finger.'],
+ ['Coach',"😅 Exactly. And if it rains, the surface gets wet, so look where you're going."],
+ ['me','OK, coach. See you tomorrow!'],
+];
+// chunk id, English chunk, Russian prompt, one-line meaning
+const NOTICE=[
+ ['relief',"such a relief",'такое облегчение','A worry is over, and you can finally relax.'],
+ ['worn',"has worn out",'износился','It is old now and doesn\u2019t work well.'],
+ ['handle',"handle",'ручка (ракетки)','The part of the racket you hold.'],
+ ['slip',"slippery",'скользкая','Your hand or your feet can slide on it.'],
+ ['blis',"prevents blisters",'предотвращает мозоли','Stops blisters before they appear.'],
+ ['surf',"surface",'поверхность (корта)','The top part of the court that you play on.'],
+ ['look',"look where you're going",'смотри под ноги','Be careful where you put your feet.'],
+];
+const chunkRe=new RegExp('('+NOTICE.map(n=>n[1].replace(/[.*+?^${}()|[\]\\']/g,'\\$&')).join('|')+')','g');
+CHAT.forEach(([w,t])=>{
+  const d=document.createElement('div');d.className='msg'+(w==='me'?' me':'');
+  let html='';
+  t.split(chunkRe).forEach(part=>{
+    const n=NOTICE.find(x=>x[1]===part);
+    if(n){html+=`<span class="chunk" data-k="${n[0]}">`+part.split(' ').map(x=>`<span class="w">${esc(x)}</span>`).join(' ')+'</span>'}
+    else html+=part.split(/(\s+)/).map(x=>/^\s+$/.test(x)||!x?x:`<span class="w">${esc(x)}</span>`).join('');
+  });
+  d.innerHTML=(w==='me'?'':`<div class="who">${w}</div>`)+html;$('chat1').append(d);
+});
+let a1='';
+document.querySelectorAll('#a1opts .opt').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#a1opts .opt').forEach(x=>x.classList.remove('picked'));b.classList.add('picked');
+  a1=b.dataset.v;$('done1a').disabled=false;$('diffBox').classList.toggle('hidden',!a1.startsWith('Mostly'));
+});
+function t1text(){
+  return `Video Q1: ${$('v1').value.trim()||'—'}\nVideo Q2: ${$('v2').value.trim()||'—'}\nChat: ${a1||'—'}${$('diff').value.trim()?' — '+$('diff').value.trim():''}`+(answers.n1?`\nFind the expressions: ${answers.n1}`:'');
+}
+$('done1a').onclick=()=>{
+  $('a1box').classList.add('hidden');
+  $('ans1').textContent='Your answer: '+a1+($('diff').value.trim()?` — ${$('diff').value.trim()}`:'');
+  send(1,t1text());
+  $('notice').classList.remove('hidden');selectN(0);
+  setTimeout(()=>$('notice').scrollIntoView({block:'start'}),50);
+};
+// notice
+let nSel=-1,nGot=0,nRight=0;const nTried={};
+NOTICE.forEach(([k,en,ru,mean],i)=>{
+  const b=document.createElement('button');b.className='nitem';b.dataset.i=i;
+  b.innerHTML=`${esc(ru)} <span class="hint"></span><small class="mean"></small>`;
+  b.onclick=()=>{if(!b.classList.contains('got'))selectN(i)};
+  $('nlist').append(b);
+});
+function selectN(i){
+  nSel=i;[...$('nlist').children].forEach((b,j)=>{if(b.classList.contains('got'))return;b.classList.toggle('sel',j===i);b.querySelector('.hint').textContent=j===i?'↑ find it in the chat':''});
+  setLook();
+}
+function setLook(){
+  const on=cur===1&&!$('notice').classList.contains('hidden')&&nSel>=0&&nGot<NOTICE.length;
+  $('look').classList.toggle('hidden',!on);
+  if(on)$('look').innerHTML=`🔎 Looking for: <b>${esc(NOTICE[nSel][2])}</b> (${nGot+1}/${NOTICE.length})`;
+}
+$('chat1').addEventListener('click',e=>{
+  const w=e.target.closest('.w');if(!w||nSel<0||$('notice').classList.contains('hidden')||nGot===NOTICE.length)return;
+  const ch=w.closest('.chunk');const want=NOTICE[nSel];
+  if(ch&&ch.dataset.k===want[0]&&!ch.classList.contains('gotc')){
+    ch.classList.add('gotc');ch.querySelectorAll('.w').forEach(x=>x.classList.add('found'));
+    nGot++;if(!nTried[nSel])nRight++;
+    ch.insertAdjacentHTML('beforeend',`<span class="badge">${nGot}</span>`);
+    const b=$('nlist').children[nSel];b.classList.remove('sel');b.classList.add('got');
+    b.querySelector('.hint').textContent='✓ '+want[1];b.querySelector('.mean').textContent=want[3];
+    $('c1').textContent=`${nGot}/${NOTICE.length}`;$('fb1').textContent='';
+    const nxt=NOTICE.findIndex((_,j)=>!$('nlist').children[j].classList.contains('got'));
+    if(nxt>=0)selectN(nxt);else{nSel=-1;setLook();finishNotice()}
+  }else{
+    nTried[nSel]=1;w.classList.add('flash');setTimeout(()=>w.classList.remove('flash'),500);
+    const other=ch?NOTICE.find(n=>n[0]===ch.dataset.k):null;
+    $('fb1').textContent=other&&!ch.classList.contains('gotc')?`Not this one: that's "${other[2]}". Try again.`:'Not this one. Try again.';
+  }
+});
+$('nlist').addEventListener('click',e=>e.stopPropagation());
+function finishNotice(){
+  score[1]=[nRight,NOTICE.length];
+  NOTICE.forEach((n,i)=>{if(nTried[i])missed.push(n[1])});
+  answers.n1=`${nRight}/${NOTICE.length} first time`;
+  $('fb1').textContent='All found! Each expression now shows its meaning in the list.';
+  send(1,t1text());markDone(1);nextBtn($('notice'),2);
+}
+
+/* ---------- Task 2: your kit, one expression per line ---------- */
+['has worn out','handle','slippery','blisters','prevent'].forEach((q,i)=>$('hk'+(i+1)).href=yg(q));
+// mode 'gap': stem with a gap (first letters); 'end': student finishes the line; 'open': free line, not scored
+const KIT=[
+ {mode:'gap',def:"It's when you've used something so much that it's old and doesn't work well any more.",pre:'My grip tape',hint:'h__ w___ o__',post:'.',re:/^has\s+worn\s+out$/i,ans:'has worn out',key:'has worn out',model:'My grip tape has worn out.'},
+ {mode:'gap',def:"It's the part of the racket that you hold in your hand.",pre:"I can't hold the",hint:'h_____',post:'well now.',re:/^handle$/i,ans:'handle',key:'handle',model:"I can't hold the handle well now."},
+ {mode:'gap',def:"It's when your hand slides on something and you can't hold it well.",pre:"It's really",hint:'s_______',post:'in my hand.',re:/^slippery$/i,ans:'slippery',key:'slippery',model:"It's really slippery in my hand."},
+ {mode:'gap',def:"They're the painful little bubbles on your skin after a long match.",pre:'Last time I got',hint:'b_______',post:'on my right hand.',re:/^blisters$/i,ans:'blisters',key:'blisters',model:'Last time I got blisters on my right hand.'},
+ {mode:'gap',def:"It's when you stop something bad before it happens.",pre:'New grip tape',hint:'p_______',post:'them.',re:/^prevents$/i,ans:'prevents',key:'prevent',model:'New grip tape prevents them.'},
+ {mode:'end',item:'Your Pilates socks: the rubber dots on the bottom are gone. It\u2019s the same problem as with your grip tape.',pre:'My Pilates socks',re:/\bhave\s+worn\s+out\b/i,key:'have worn out',model:'My Pilates socks have worn out too.'},
+ {mode:'end',item:"Without the rubber dots, your feet slide on the floor. What's the floor like for you now?",pre:'In Pilates the floor is',re:/\bslippery\b/i,key:'slippery',model:'In Pilates the floor is slippery for me now.'},
+ {mode:'end',item:'Your trainers have a hole in the sole. What do you get on your feet after a long match?',pre:'After a long match I get',re:/\bblisters?\b/i,key:'blisters',model:'After a long match I get blisters on my feet.'},
+ {mode:'open',item:"What will you do tonight, and why? (A free line: write anything you like.)",pre:'',key:'prevent',model:"I'll put on the new grip tape tonight, because it prevents blisters."},
+];
+KIT.forEach((k,i)=>{
+  const w=document.createElement('div');w.className='fit';
+  let html=`<div class="item">${i+1}. ${esc(k.def||k.item)}</div>`;
+  if(k.mode==='gap')html+=`<div class="stem"><span>${esc(k.pre)}</span><input type="text" id="kit${i}" autocomplete="off" autocapitalize="off" placeholder="${esc(k.hint)}" style="flex:0 1 170px"><span>${esc(k.post)}</span></div>`;
+  else html+=`<div class="stem">${k.pre?`<span>${esc(k.pre)}</span>`:''}<input type="text" id="kit${i}" autocomplete="off" placeholder="${k.pre?'…':'Write the whole line'}"></div>`;
+  w.innerHTML=html+`<span class="note" id="kn${i}"></span>`;$('kit').append(w);
+});
+$('chk2').onclick=()=>{
+  if(KIT.some((_,i)=>!$('kit'+i).value.trim())&&!$('chk2').dataset.warned){$('chk2').dataset.warned=1;$('c2').textContent='Some lines are empty. Tap Check again to see the answers.';return}
+  let r=0,t=0;const lines=[];
+  KIT.forEach((k,i)=>{
+    const v=$('kit'+i).value.trim().replace(/\s+/g,' ');$('kit'+i).readOnly=true;const n=$('kn'+i);
+    let full=k.mode==='gap'?`${k.pre} ${v||'…'} ${k.post}`.replace(/ ([.,])/g,'$1'):((k.pre?k.pre+' ':'')+v);
+    if(full&&!/[.!?]$/.test(full))full+='.';full=full.charAt(0).toUpperCase()+full.slice(1);lines.push(full);
+    if(k.mode==='open'){n.className='note n';n.textContent='Model: '+k.model;return}
+    t++;const ok=k.mode==='gap'?k.re.test(v.replace(/[.!]$/,'')):k.re.test(v);
+    if(ok){r++;n.className='note ok';n.textContent='Right. Model: '+k.model}
+    else if(k.mode==='gap'){n.className='note bad';n.textContent=`Not quite: it's "${k.ans}". Model: ${k.model}`;missed.push(k.key)}
+    else{n.className='note n';n.textContent=`Try it with "${k.key}". Model: ${k.model}`;missed.push(k.key)}
+  });
+  score[2]=[r,t];$('c2').textContent=`${r} of ${t} right`;$('chk2').disabled=true;
+  $('reply2txt').textContent=lines.join(' ');$('reply2').classList.remove('hidden');
+  send(2,`Kit reply: ${r}/${t}\n`+lines.join('\n'));markDone(2);nextBtn($('t2'),3);
+};
+
+/* ---------- Task 3: heard in real life ---------- */
+$('hr1').href=yg('such a relief');$('hr2').href=yg('prevent injuries');$('hr3').href=yg('has worn out');
+const CAT=['A worry is over','Stopping a problem before it happens','Something is old and doesn\u2019t work well now'];
+const HEARD=[
+ ['These pads will help','prevent blisters.',1],
+ ["It's","such a relief for everyone.",0],
+ ['I suspect the plastic disk that controls the circular motion','has worn out.',2],
+ ['Heaven and earth may be of no more use, like clothing that','has worn out.',2],
+ ['Like any other physical activity, warming up helps to','prevent injuries.',1],
+ ['It was','such a relief to find a washing machine and a fully equipped kitchen in the apartment.',0],
+];
+const HFB=['<i>such a relief</i>: the worry or the problem is over, and you feel better.','<i>prevent</i>: you stop something bad before it happens.','<i>has worn out</i>: it was used so much that it\u2019s old and doesn\u2019t work well now.'];
+let r3=0,d3=0;
+HEARD.forEach(([l,t,a],i)=>{
+  const w=document.createElement('div');w.className='fit';
+  w.innerHTML=`<table class="heard"><tr><td class="l">${i+1}. ${esc(l)}</td><td>${esc(t)}<div class="src">— a real text from the internet</div></td></tr></table><div class="tf3">${CAT.map(c=>`<button class="opt">${esc(c)}</button>`).join('')}</div><span class="note"></span>`;
+  const bs=w.querySelectorAll('.opt'),note=w.querySelector('.note');
+  bs.forEach((b,k)=>b.onclick=()=>{
+    if(w.dataset.done)return;w.dataset.done=1;d3++;
+    const ok=k===a;bs[a].classList.add('ok');if(!ok){b.classList.add('bad');missed.push(['such a relief','prevent','has worn out'][a])}else r3++;
+    note.className='note '+(ok?'ok':'bad');note.innerHTML=(ok?'Right. ':'Not quite: the green one is right. ')+HFB[a];
+    bs.forEach(x=>x.disabled=true);$('c3').textContent=`${r3} of ${d3} right`;
+    if(d3===HEARD.length){score[3]=[r3,HEARD.length];send(3,`Heard in real life: ${r3}/${HEARD.length}`);markDone(3);nextBtn($('t3'),4)}
+  });
+  $('heard').append(w);
+});
+
+/* ---------- Task 4: translation ---------- */
+const TR=[
+ ['Мне наконец дали визу — такое облегчение!','My visa is finally ready — it\u2019s such a relief!',/such a relief/i,'such a relief'],
+ ['Турнир пройдёт в эту субботу.','The tournament will take place this Saturday.',/take place/i,'take place'],
+ ['Мой гриптейп износился, поэтому ручка ракетки скользкая.','My grip tape has worn out, so the racket handle is slippery.',/has worn out.*handle.*slippery|has worn out.*slippery.*handle/i,'has worn out · handle · slippery'],
+ ['Свежий гриптейп предотвращает мозоли.','Fresh grip tape prevents blisters.',/prevents? blisters/i,'prevent blisters'],
+ ['Хорошая разминка предотвращает травмы.','A good warm-up prevents injuries.',/prevents? injur/i,'prevent injuries'],
+ ['После дождя поверхность корта скользкая, так что смотри под ноги.','After rain, the court surface is slippery, so look where you\u2019re going.',/surface.*slippery.*look where you(\u2019|')?re going|surface.*slippery.*look where you are going/i,'surface · slippery · look where you\u2019re going'],
+ ['Если ручка двери застрянет, не тяни слишком сильно.','If the door handle gets stuck, don\u2019t pull too hard.',/handle.*gets? stuck/i,'handle · get stuck'],
+];
+TR.forEach(([ru],i)=>{const w=document.createElement('div');w.className='fit';w.innerHTML=`<p><b>${i+1}.</b> ${esc(ru)}</p><textarea id="tr${i}" style="min-height:56px" autocomplete="off"></textarea><span class="note" id="trn${i}"></span>`;$('trBox').append(w)});
+$('chk4').onclick=()=>{
+  const empty=TR.filter((_,i)=>!$('tr'+i).value.trim()).length;
+  if(empty&&!$('chk4').dataset.warned){$('chk4').dataset.warned=1;$('fb4').textContent=`${empty} line(s) are still empty. Try them first, or tap again to see the model.`;return}
+  $('chk4').disabled=true;let r=0;
+  TR.forEach(([,en,re,key],i)=>{
+    const v=$('tr'+i).value.trim().replace(/[’`]/g,"'");$('tr'+i).readOnly=true;const n=$('trn'+i);
+    const ok=re.test(v.replace(/'/g,'\u2019'))||re.test(v);
+    if(ok){r++;n.className='note ok';n.textContent='Right expression. Model: '+en}
+    else{n.className='note bad';n.textContent=`The model uses: ${key}. Model: ${en}`;missed.push(key)}
+  });
+  score[4]=[r,TR.length];$('c4').textContent=`${r} of ${TR.length} with the right expressions`;
+  $('fb4').textContent='Compare your lines with the model. Small differences are fine if the meaning is the same.';
+  send(4,TR.map((_,i)=>`${i+1}. ${$('tr'+i).value.trim()||'—'}`).join('\n'));markDone(4);nextBtn($('t4'),5);
+};
+
+/* ---------- Task 5: story ---------- */
+$('model5').textContent="It went well! Before the first match, I put on the new grip tape from Dubai. I also did a long warm-up — it really prevents injuries. In the first match the court surface was slippery after the night rain, so I looked where I was going and didn't fall. I won the first match 6–4. In the second match I got a blister on my right hand, but I kept playing. I lost the third match, but I was happy with my game. It was such a relief to get home and rest. Now my trainers have worn out too, so it's time for new ones!";
+$('send5').onclick=()=>{
+  const t=$('story').value.trim();
+  if(!t){$('story').focus();return}
+  $('storyMsg').textContent=t;$('sent5').classList.remove('hidden');$('send5').disabled=true;$('story').readOnly=true;
+  send(5,t);markDone(5);nextBtn($('t5'),6);
+};
+
+/* ---------- Finish ---------- */
+function compose(){
+  const [r,t]=totals();
+  return `Hi! I've done the homework "Before the tournament".\nScore: ${r} of ${t} right first time.\n\nTask 1:\n${answers[1]||'—'}\n\nTask 2 (my kit):\n${answers[2]||'—'}\n\nTask 4 (my translation):\n${answers[4]||'—'}\n\nTask 5 (my story):\n${answers[5]||'—'}\n\n${$('name').value||'Vasily Fedyanin'}`;
+}
+let finSent=false;
+function finish(){
+  const [r,t]=totals();
+  $('score').textContent=t?`${r} of ${t} right first time`:'No tasks checked yet';
+  const left=[1,2,3,4,5].filter(n=>!done[n]);
+  $('left').textContent=left.length?`Still to do: Task ${left.join(', Task ')}. You can open them with the numbers at the top.`:'';
+  const m=[...new Set(missed)];
+  $('missBox').innerHTML=m.length?`<p><b>Worth another look:</b></p><ul class="miss">${m.map(x=>`<li>${esc(x)} · <a href="${yg(x.split(' · ')[0])}" target="_blank" rel="noopener">🔊 Hear it</a></li>`).join('')}</ul>`:'';
+  $('msg').textContent=compose();
+  if(!left.length&&!finSent){finSent=true;send(6,`Finished: ${r} of ${t}`)}
+}
+$('name').oninput=()=>{$('msg').textContent=compose()};
+$('copy').onclick=()=>{const t=compose();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='Copied!').catch(()=>{const r=document.createRange();r.selectNode($('msg'));getSelection().removeAllRanges();getSelection().addRange(r);$('copied').textContent='Selected: press Copy'})};
+show(1);
+</script></body></html>
