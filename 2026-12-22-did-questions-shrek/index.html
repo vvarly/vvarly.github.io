@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions for Shrek</title><style>
+:root{
+  --ink:#1d2340; --bg:#f4f1ea; --card:#ffffff; --night:#151a36; --gold:#e0b030;
+  --blue:#2f5bd3; --blue-soft:#e4ebfd; --muted:#6b7088; --line:#e3e0d8;
+  --ok:#1f8a4c; --ok-soft:#e1f3e8; --bad:#c23b3b; --bad-soft:#fbe4e4;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:17px}
+header.top{position:sticky;top:0;z-index:10;background:var(--night);color:#fff;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.top .row{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;flex-wrap:wrap}
+.top .title{font-weight:700;font-size:15px;margin-right:auto}
+.stops a{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.stops a.done{background:var(--gold);color:var(--night)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+.hero{background:var(--night);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:18px;background-image:radial-gradient(circle at 85% 20%,rgba(224,176,48,.35) 0 6px,transparent 7px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.25) 0 3px,transparent 4px),radial-gradient(circle at 92% 75%,rgba(224,176,48,.3) 0 4px,transparent 5px)}
+.hero h1{margin:0 0 6px;font-size:24px}
+.hero p{margin:4px 0;color:#d8dbef}
+section{scroll-margin-top:70px;margin-bottom:22px}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--line)}
+.tasklabel{display:inline-block;background:var(--gold);color:var(--night);font-weight:700;font-size:13px;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+h2{margin:4px 0 8px;font-size:21px}
+.instr{color:var(--muted);margin:0 0 12px}
+.video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin:8px 0 14px}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;margin:10px 0}
+.post .meta{font-size:13px;color:var(--muted);margin-bottom:4px}
+.post h3{margin:0 0 10px;font-size:19px}
+.post p{margin:0 0 12px}
+.post img{display:block;max-width:100%;width:340px;border-radius:12px;margin:4px auto 14px}
+.q{margin:14px 0}
+.q .qt{font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button.opt{font:inherit;font-size:16px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left}
+button.opt:hover{border-color:#b9c6ee}
+button.opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+button.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+button.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+button.opt:disabled{cursor:default}
+.fb{font-size:15px;margin-top:6px;color:var(--muted);min-height:1em}
+.fb.good{color:var(--ok)} .fb.badfb{color:var(--bad)}
+.stem{font-weight:700;font-size:18px;margin:6px 0 4px}
+.line{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.line .txt{font-size:17px}
+@media(min-width:620px){.line{flex-direction:row;align-items:center;justify-content:space-between}.line .txt{flex:1;padding-right:10px}.line .opts{flex:0 0 auto}}
+.line button.opt{padding:6px 10px;font-size:15px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink)}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue)}
+textarea{min-height:120px;resize:vertical}
+.stemrow{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.stemrow .pre{font-weight:600;white-space:nowrap}
+.stemrow input{flex:1;min-width:180px}
+button.go{font:inherit;font-weight:700;background:var(--night);color:#fff;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;margin-top:12px}
+button.go:disabled{opacity:.5;cursor:default}
+button.ghost{font:inherit;background:transparent;border:2px solid var(--night);color:var(--night);border-radius:12px;padding:9px 14px;cursor:pointer;margin-top:12px}
+.model{display:none;background:#fbf7ea;border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px;margin-top:10px}
+.model.show{display:block}
+.hear{font-size:15px;margin-top:10px}
+.hear a{color:var(--blue)}
+.review{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.stars{color:var(--gold);font-size:18px;letter-spacing:2px}
+ul.picks{margin:6px 0 10px;padding-left:20px}
+.hidden{display:none}
+.msg{white-space:pre-wrap;background:#fff;border:1px dashed var(--muted);border-radius:12px;padding:12px;font-size:15px}
+.saved{font-size:14px;color:var(--muted);margin-top:6px}
+.note{font-size:14px;color:var(--muted)}
+
+.hero{background-image:radial-gradient(circle at 88% 22%,rgba(143,185,60,.55) 0 9px,transparent 10px),radial-gradient(circle at 76% 62%,rgba(143,185,60,.35) 0 5px,transparent 6px)}
+.sq{padding:14px 0;border-top:1px solid var(--line)}
+.sq .say{font-size:18px;font-weight:600;margin-bottom:8px}
+.sq .film{font-size:13px;color:var(--muted)}
+label.f{display:block;margin:12px 0;font-weight:600}label.f input{margin-top:4px;font-weight:400}
+.slot{min-height:48px;border-bottom:2px solid var(--line);padding:4px 0 8px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.reply{margin:10px 0 0;color:var(--ink)}.reply b{color:var(--muted);font-weight:600}
+.sq button.go{margin-top:10px;padding:8px 16px}.hint{font-size:14px;color:var(--muted);font-weight:400}
+.wc{position:relative}.wc input{padding-right:64px}.wc .cnt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.tgl{font:inherit;font-size:13px;font-weight:600;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:14px;height:28px;padding:0 9px;cursor:pointer;white-space:nowrap}
+.tgl[aria-pressed=false]{opacity:.65}
+.stops{display:flex;gap:4px}
+@media(max-width:480px){.top .title{font-size:13px}.stops{gap:3px}.stops a{width:26px;height:26px}.tgl{padding:0 7px;font-size:12px}}
+@media(max-width:420px){.top .title{display:none}.stops{margin-right:auto}}
+.garland{display:block;width:100%;height:46px;margin:-10px 0 6px}
+.garland .bulb{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.garland .bulb{animation:none}}
+@media(max-width:420px){.top .row{gap:5px;flex-wrap:nowrap}.tgl{font-size:11px;padding:0 5px}.stops a{width:24px;height:24px}}
+</style></head><body>
+<header class="top"><div class="row"><div class="title">Questions for Shrek</div><nav class="stops"><a href="#s1" id="n1">1</a><a href="#s2" id="n2">2</a><a href="#s3" id="n3">3</a><a href="#s4" id="n4">4</a><a href="#s5" id="n5">5</a></nav><button class="tgl" id="snowBtn" type="button" aria-pressed="false" >snow off</button></div></header><canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<svg class="garland" id="garland" aria-hidden="true"></svg>
+<div class="hero"><h1>Questions for Shrek</h1><p>Who is asking? What does the journalist want to know? And what do you want to ask?</p></div>
+
+<section id="s1"><div class="card"><span class="tasklabel">Task 1</span><h2>Who is asking?</h2>
+<p class="instr">Read each question and think about the story. Who is asking? Choose one character for each question, then press "Check". All the questions are about the first film.</p>
+<div id="list"></div>
+<button class="go" id="check" disabled>Check</button><div class="note" id="left"></div>
+<div class="fb" id="sum"></div>
+<div class="hear">🎧 Hear it in real speech: <a href="https://youglish.com/pronounce/did%20you/english" target="_blank" rel="noopener">did you</a> · <a href="https://youglish.com/pronounce/what%20did%20you/english" target="_blank" rel="noopener">what did you</a></div>
+</div></section>
+
+<section id="s2"><div class="card"><span class="tasklabel">Task 2</span><h2>An interview with Shrek</h2>
+<p class="instr">Shrek and Fiona are married now. A journalist comes to the swamp and asks Shrek ten questions. Some are about his old life, before he met Fiona. Some are about his life now.</p><p class="instr">Read the questions and choose: are they about his old life or about his life now?</p>
+<div class="stem">The journalist asks Shrek:</div>
+<div id="iv"></div>
+<button class="go" id="check2" disabled>Check</button><div class="note" id="left2"></div><div class="fb" id="sum2"></div>
+<div id="part2" class="hidden">
+<h2 style="margin-top:24px">Now you're Shrek</h2>
+<p class="instr">Here are the same questions again. Answer them for Shrek. There are no wrong answers here: it's your Shrek.</p>
+<div id="ans"></div>
+<div class="q"><div class="qt">So what changed most in Shrek's life?</div><div class="opts" id="concl"></div></div>
+<button class="go" id="done2" disabled>Done</button><div class="saved" id="saved2"></div></div>
+</div></section>
+
+<section id="s3"><div class="card"><span class="tasklabel">Task 3</span><h2>What did the journalist ask?</h2>
+<p class="instr">The journalist asks Shrek about his adventure. You can see Shrek's answers, but the questions are mixed up. Read the answer, then tap the words in the right order. Tap a word again to take it back.</p>
+<div id="wo"></div></div></section>
+
+<section id="s4"><div class="card"><span class="tasklabel">Task 4</span><h2>An interview with Fiona</h2>
+<p class="instr">Now the journalist talks to Fiona. Write the journalist's questions in English. Read Fiona's answers too: they can help you.</p>
+<div id="tr"></div></div></section>
+
+<section id="s5"><div class="card"><span class="tasklabel">Task 5</span><h2>Do you hire him?</h2>
+<p class="instr">You need a new developer for your team. This is Max, and here is his CV. At the next lesson, Vasily is Max: you ask your questions, listen to his answers and decide if you want to hire him.</p>
+<div class="review"><strong>Max Orlov, developer</strong>
+<ul class="picks"><li>2019–2021: a bank in Riga, junior developer</li><li>2021–2024: a food delivery startup in Berlin, team lead</li><li>2024: a games studio in Warsaw (only five months)</li><li>2025: nothing in the CV</li><li>2026: looking for a job</li></ul></div>
+<p class="instr">What do you need to know about his past? Choose at least six points that are important for you and write a question for each one. The words in brackets can help you.</p>
+<div id="hire"></div>
+<button class="go" id="done5" disabled>Done</button><div class="note" id="left5"></div><div class="saved" id="saved5"></div>
+</div></section>
+
+</main>
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK = 'Questions with did: Shrek';
+const LESSON_DATE = '2026-12-22';
+const IV = [['Did you live alone?',0],['Do you have a lot of visitors?',1],['Do you scare people?',1],['Do you feel lonely?',1],['Did you cook dinner for two?',0],['Did you like parties?',0],['Do you take mud baths?',1],['Did you tell anyone your secrets?',0],['Did you believe in love?',0],['Do you shout at Donkey?',1]];
+const attempt = Math.random().toString(36).slice(2,10);
+const Q = [["Why did you all come to my swamp?", ["Donkey", "Shrek", "Lord Farquaad"], 1, "One evening, Shrek finds his swamp full of fairy-tale creatures.", 1], ["Did you kill the dragon before you came up to my tower?", ["Princess Fiona", "Lord Farquaad", "Donkey"], 0, "Fiona is waiting for a brave knight. Shrek didn't fight the dragon first.", 1], ["What did you do with my legs?", ["Pinocchio", "Puss in Boots", "The Gingerbread Man"], 2, "Lord Farquaad broke them off because he wanted information.", 1], ["Did you see me? I was really flying!", ["Pinocchio", "Donkey", "Shrek"], 1, "Some fairy dust falls on Donkey, and he flies for a few seconds.", 1], ["How many fairy-tale creatures did my guards catch today?", ["Lord Farquaad", "Shrek", "Princess Fiona"], 0, "Farquaad doesn't want any fairy-tale creatures in his perfect kingdom.", 1], ["Did you like the eggs I made for breakfast?", ["Donkey", "Shrek", "Princess Fiona"], 2, "Fiona gets up early and cooks breakfast for Shrek and Donkey.", 1], ["Did you say “ugly beast” about me last night?", ["Lord Farquaad", "Shrek", "Donkey"], 1, "Shrek hears only part of the conversation. Fiona was talking about herself.", 1], ["Did the dragon ask about me after we ran away?", ["Donkey", "Shrek", "Princess Fiona"], 0, "The dragon is in love with Donkey.", 1]];
+const $ = id => document.getElementById(id);
+let right = 0, asked = 0; const missed = [], results = {};
+let queue = Promise.resolve(); const unsent = {};
+function post(task, text){
+  unsent[task] = JSON.stringify({attempt, student: 'Dasha', homework: HOMEWORK, lessonDate: LESSON_DATE, task, text, total: right + ' of ' + asked + ' right first time', missed: missed.join('; ')});
+  queue = queue.then(flush); return queue;
+}
+async function flush(){ for (const k of Object.keys(unsent)) { const body = unsent[k];
+  for (let n = 0; n < 2; n++) { try { await fetch(SHEET_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body}); if (unsent[k] === body) delete unsent[k]; break; } catch(e){ await new Promise(r => setTimeout(r, 1200)); } } } }
+const picks = Q.map(() => null), rows = [];
+function left(){ const n = picks.filter(p => p === null).length; $('check').disabled = n > 0; $('left').textContent = n ? n + ' left' : ''; }
+Q.forEach((q,i) => {
+  const d = document.createElement('div'); d.className = 'sq';
+  d.innerHTML = '<div class="say"></div><div class="opts"></div><div class="fb"></div>';
+  d.querySelector('.say').textContent = (i+1) + '. ' + q[0];
+  const opts = d.querySelector('.opts');
+  q[1].forEach((o,k) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+    b.onclick = () => { [...opts.children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); picks[i] = k; left(); }; opts.appendChild(b); });
+  rows.push({opts, fb: d.querySelector('.fb')}); $('list').appendChild(d);
+});
+left();
+$('check').onclick = () => {
+  const log = []; $('check').classList.add('hidden');
+  Q.forEach((q,i) => { const bs = rows[i].opts.children, fb = rows[i].fb, ok = picks[i] === q[2]; asked++;
+    [...bs].forEach(b => { b.disabled = true; b.classList.remove('sel'); }); bs[q[2]].classList.add('right');
+    if (ok) right++; else { bs[picks[i]].classList.add('wrong'); missed.push(q[0]); }
+    fb.className = 'fb'; fb.textContent = (ok ? 'Right. ' : "Not quite. It's " + q[1][q[2]].replace(/^The /,'the ') + '. ') + q[3];
+    log.push((i+1) + '. ' + q[0] + ' — ' + q[1][picks[i]] + (ok ? ' ✓' : ' ✗ (right: ' + q[1][q[2]] + ')')); });
+  $('sum').className = 'fb'; $('sum').textContent = 'You got ' + Q.filter((q,i) => picks[i] === q[2]).length + ' of ' + Q.length + '. Scroll up to see who asked what.';
+  results[1] = log.join('\n'); $('n1').classList.add('done'); post(1, results[1]);
+};
+const TIME = ['Old life','Life now'];
+function pickRows(box, choices, picks, change){ return IV.map((q,i) => {
+  const d = document.createElement('div'); d.className = 'line'; d.style.flexWrap = 'wrap';
+  d.innerHTML = '<div class="txt"></div><div class="opts"></div><div class="fb" style="flex-basis:100%;min-height:0;margin:0"></div>';
+  d.querySelector('.txt').textContent = (i+1) + '. ' + q[0]; const opts = d.querySelector('.opts');
+  choices.forEach((c,k) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = c;
+    b.onclick = () => { [...opts.children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); picks[i] = k; change(); }; opts.appendChild(b); });
+  $(box).appendChild(d); return {opts, fb: d.querySelector('.fb')}; }); }
+const p2 = IV.map(() => null), p3 = IV.map(() => null); let changed = null, log2 = [], k2 = 0;
+function left2(){ const n = p2.filter(p => p === null).length; $('check2').disabled = n > 0; $('left2').textContent = n ? n + ' left' : ''; }
+const r2 = pickRows('iv', TIME, p2, left2); left2();
+$('check2').onclick = () => { $('check2').classList.add('hidden');
+  IV.forEach((q,i) => { const bs = r2[i].opts.children, ok = p2[i] === q[1]; asked++; [...bs].forEach(b => { b.disabled = true; b.classList.remove('sel'); }); bs[q[1]].classList.add('right');
+    if (ok) { right++; k2++; } else { bs[p2[i]].classList.add('wrong'); missed.push(q[0]); r2[i].fb.textContent = 'Not quite. Read the first word again: "' + q[0].split(' ')[0] + ' you…" asks about his ' + (q[1] ? 'life now.' : 'old life.'); }
+    log2.push((i+1) + '. ' + q[0] + ' — ' + TIME[p2[i]] + (ok ? ' ✓' : ' ✗ (right: ' + TIME[q[1]] + ')')); });
+  $('sum2').textContent = 'You got ' + k2 + ' of ' + IV.length + '.'; $('part2').classList.remove('hidden');
+  results[2] = log2.join('\n'); post(2, results[2]); };
+const YN = ['Yes','No'], C = ['His home','His friends','His mood','Nothing really changed'];
+function ready(){ $('done2').disabled = p3.some(p => p === null) || changed === null; }
+pickRows('ans', YN, p3, ready);
+C.forEach((c,k) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = c; b.onclick = () => { [...$('concl').children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); changed = k; ready(); }; $('concl').appendChild(b); });
+$('done2').onclick = () => { results[2] = log2.join('\n') + "\n\nShrek's answers:\n" + IV.map((q,i) => q[0] + ' — ' + YN[p3[i]]).join('\n') + '\nWhat changed most: ' + C[changed]; $('n2').classList.add('done'); $('saved2').textContent = 'Saved.'; post(2, results[2]); $('s3').scrollIntoView({behavior:'smooth'}); };
+// ---------- Task 3: word order ----------
+const WO = [
+ {q:['Where did you meet Donkey?','Where did Donkey meet you?'], w:['meet','you','Where','Donkey','did'], a:'In the forest. He was running away from the guards.'},
+ {q:['Why did you go to Lord Farquaad?'], w:['go','did','to','Why','Lord Farquaad','you'], a:'Because I wanted my swamp back.'},
+ {q:['How did you cross the lava?'], w:['the lava','you','cross','did','How'], a:'On an old bridge. Donkey was really scared.'},
+ {q:['What did you cook for Fiona?'], w:['for','did','cook','What','Fiona','you'], a:'Rats. She loved them!'},
+ {q:["Did you like Donkey's songs?"], w:['like','songs','you',"Donkey's",'Did'], a:'No! I told him to stop a hundred times.'},
+ {q:['How did you get to the wedding?'], w:['to','you','the wedding','How','get','did'], a:'By dragon. It was faster than a taxi.'},
+ {q:['When did you stop the wedding?'], w:['stop','When','the wedding','did','you'], a:'Just before the kiss.'},
+ {q:['Who did the dragon eat?'], w:['eat','the dragon','did','Who'], a:'Lord Farquaad. In one bite!'}
+];
+const woLog = WO.map(() => null);
+WO.forEach((it,i) => {
+  const d = document.createElement('div'); d.className = 'sq';
+  d.innerHTML = '<div class="note">' + (i+1) + '. Journalist:</div><div class="slot"></div><div class="opts"></div><p class="reply"><b>Shrek:</b> <span></span></p><button class="go" disabled>Check</button><div class="fb"></div>';
+  const slot = d.querySelector('.slot'), bank = d.querySelector('.opts'), go = d.querySelector('.go'), fb = d.querySelector('.fb'); let tries = 0, first = '';
+  d.querySelector('.reply span').textContent = it.a;
+  const upd = () => { go.disabled = bank.children.length > 0; fb.textContent = ''; fb.className = 'fb'; [...slot.children].forEach(x => x.classList.remove('wrong')); };
+  it.w.forEach(t => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = t; b.onclick = () => { (b.parentNode === bank ? slot : bank).appendChild(b); upd(); }; bank.appendChild(b); });
+  go.onclick = () => { tries++; const line = [...slot.children].map(b => b.textContent).join(' ') + '?', ok = it.q.includes(line);
+    if (tries === 1) { first = line; asked++; if (ok) right++; else missed.push(it.q[0]); }
+    if (!ok && tries < 2) { [...slot.children].forEach(b => b.classList.add('wrong')); go.disabled = true; fb.className = 'fb badfb'; fb.textContent = "Not quite. Read Shrek's answer again and move the words."; return; }
+    [...slot.children].forEach(b => { b.disabled = true; b.classList.remove('wrong'); b.classList.add(ok ? 'right' : 'wrong'); }); go.classList.add('hidden');
+    fb.className = 'fb ' + (ok ? 'good' : ''); fb.textContent = ok ? 'Right.' : 'The question is: ' + it.q[0];
+    woLog[i] = (i+1) + '. ' + first + (ok && tries === 1 ? ' ✓' : ' ✗ → ' + (ok ? 'second try ✓' : 'right: ' + it.q[0]));
+    post(3, woLog.filter(Boolean).join('\n')); if (woLog.every(Boolean)) $('n3').classList.add('done'); };
+  $('wo').appendChild(d);
+});
+// ---------- Task 4: translation ----------
+const TR = [
+ {r:'Где ты познакомилась со Шреком?', h:'meet Shrek', a:'In my tower. He woke me up!', q:['Where did you meet Shrek?']},
+ {r:'Как ты победила Робин Гуда?', h:'beat Robin Hood', a:'With kung fu. It took one minute.', q:['How did you beat Robin Hood?']},
+ {r:'Тебе понравился Осёл?', h:'like Donkey', a:'Yes, he was very funny.', q:['Did you like Donkey?','Did you like the Donkey?']},
+ {r:'Что ты приготовила на завтрак?', h:'make', a:'Eggs. Shrek and Donkey were very hungry.', q:['What did you make for breakfast?','What did you cook for breakfast?']},
+ {r:'Когда ты рассказала Шреку свой секрет?', h:'tell Shrek', a:'At the wedding, when the sun went down.', q:['When did you tell Shrek your secret?','When did you tell your secret to Shrek?','When did you tell Shrek about your secret?']},
+ {r:'Что ты надела на свадьбу?', h:'wear', a:'A white dress and a small crown.', q:['What did you wear to the wedding?','What did you wear at the wedding?','What did you wear for the wedding?','What did you wear to your wedding?','What did you wear at your wedding?','What did you wear for your wedding?']},
+ {r:'Почему ты вышла замуж за Шрека?', h:'marry Shrek', a:'Because I love him, of course!', q:['Why did you marry Shrek?']},
+ {r:'Ты скучала по башне?', h:'miss the tower', a:'No! The swamp was much better.', q:['Did you miss the tower?','Did you miss your tower?']}
+];
+const norm = t => t.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const trLog = TR.map(() => null);
+TR.forEach((it,i) => {
+  const d = document.createElement('div'); d.className = 'sq';
+  d.innerHTML = '<div class="say"></div><div class="wc"><input type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false"><span class="cnt"></span></div><p class="reply"><b>Fiona:</b> <span></span></p><button class="go" disabled>Check</button><div class="fb"></div>';
+  const say = d.querySelector('.say'), inp = d.querySelector('input'), go = d.querySelector('.go'), fb = d.querySelector('.fb');
+  say.textContent = (i+1) + '. ' + it.r; if (it.h) { const h = document.createElement('span'); h.className = 'hint'; h.textContent = ' (' + it.h + ')'; say.appendChild(h); }
+  inp.setAttribute('aria-label', 'Question ' + (i+1)); d.querySelector('.reply span').textContent = it.a;
+  const words = t => t.trim() ? t.trim().split(/\s+/).filter(x => /[a-zа-я0-9]/i.test(x)).length : 0, need = words(it.q[0]), cnt = d.querySelector('.cnt');
+  inp.placeholder = 'This question has ' + need + ' words';
+  const count = () => { cnt.textContent = words(inp.value) + ' / ' + need; }; count();
+  inp.oninput = () => { count(); go.disabled = norm(inp.value).length < 4; };
+  inp.onkeydown = e => { if (e.key === 'Enter' && !go.disabled && !inp.readOnly) go.click(); };
+  go.onclick = () => { const ok = it.q.some(q => norm(q) === norm(inp.value)); inp.readOnly = true; go.classList.add('hidden');
+    fb.className = 'fb' + (ok ? ' good' : ''); fb.textContent = ok ? 'Right.' : 'Compare with this version: ' + it.q[0] + ' If yours is different, Vasily will look at it.';
+    trLog[i] = (i+1) + '. ' + inp.value.trim() + (ok ? ' ✓' : ' (model: ' + it.q[0] + ')');
+    post(4, trLog.filter(Boolean).join('\n')); if (trLog.every(Boolean)) { $('n4').classList.add('done'); $('s5').scrollIntoView({behavior:'smooth'}); } };
+  $('tr').appendChild(d);
+});
+// ---------- Task 5: hiring ----------
+const HR = [['Tech stack at the startup','use'],['His work at the startup, day to day','do'],['The team in Berlin','how many people / work with'],['His best project','build'],['A difficult problem','solve'],['A mistake at work','learn'],['The games studio: only five months','leave'],['2025: nothing in the CV','do'],['Your company','choose']];
+const hi = HR.map(([t,h]) => { const l = document.createElement('label'); l.className = 'f'; l.textContent = t + ' '; const c = document.createElement('span'); c.className = 'hint'; c.textContent = '(' + h + ')'; const x = document.createElement('input'); x.type = 'text'; x.autocomplete = 'off'; x.spellcheck = false; x.placeholder = 'Your question to Max'; l.append(c, x); $('hire').appendChild(l); x.oninput = left5; return x; });
+function left5(){ const n = Math.max(0, 6 - hi.filter(x => x.value.trim().length > 7).length); $('done5').disabled = n > 0; $('left5').textContent = n ? n + ' more to write' : ''; }
+left5();
+$('done5').onclick = async () => { const o = $('saved5'); $('done5').disabled = true; o.textContent = 'Sending…';
+  await post(5, HR.map((p,i) => hi[i].value.trim() ? p[0] + ': ' + hi[i].value.trim() : '').filter(Boolean).join('\n')); left5();
+  if (Object.keys(unsent).length) { o.textContent = "Your answers didn't go through. Check your internet and press Done again."; return; }
+  $('n5').classList.add('done'); o.textContent = 'All done! Vasily can see your answers. See you at the lesson!'; };
+// ---------- snow ----------
+(() => {
+  const c = $('snow'), g = c.getContext('2d'), btn = $('snowBtn'); let W, H, F = [], on = false, id = 0, last = 0;
+  function size(){ const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W*d; c.height = H*d; g.setTransform(d,0,0,d,0,0);
+    const n = Math.min(90, Math.round(W*H/11000)); while (F.length < n) F.push({x:Math.random(), y:Math.random()*H, r:1.2+Math.random()*2.4, v:18+Math.random()*32, p:Math.random()*6.3}); F.length = n; }
+  function draw(t){ const dt = Math.min((t-last)/1000, .05); last = t; g.clearRect(0,0,W,H); g.fillStyle = 'rgba(158,184,224,.75)';
+    for (const f of F){ f.y += f.v*dt; if (f.y > H+5){ f.y = -5; f.x = Math.random(); } g.beginPath(); g.arc(f.x*W + Math.sin(t/1600+f.p)*14, f.y, f.r, 0, 6.3); g.fill(); }
+    id = requestAnimationFrame(draw); }
+  function set(v){ on = v; cancelAnimationFrame(id); g.clearRect(0,0,W,H); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'snow on' : 'snow off'; if (on) { last = performance.now(); id = requestAnimationFrame(draw); } }
+  let saved = null; try { saved = localStorage.getItem('snow'); } catch(e){}
+  size(); addEventListener('resize', size);
+  set(saved ? saved === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  btn.onclick = () => { set(!on); try { localStorage.setItem('snow', on ? 'on' : 'off'); } catch(e){} };
+})();
+
+// ---------- garland ----------
+function garland(){ const g = $('garland'), w = g.clientWidth, n = Math.max(3, Math.round(w/130)), step = w/n, col = ['#e0b030','#4d7bea','#e58ac0','#8d6fe0','#f0934a','#4bb8d6']; let d = 'M0 6', b = '', k = 0;
+  for (let i = 0; i < n; i++){ d += ' Q' + (i+.5)*step + ' 38 ' + (i+1)*step + ' 6';
+    for (const t of [.17,.5,.83]) { const x = (i+t)*step, y = 6 + 64*t*(1-t), c = col[k % col.length]; b += '<g class="bulb" style="animation-delay:' + (-(k*.7) % 2.4) + 's"><circle cx="' + x + '" cy="' + (y+11) + '" r="9" fill="' + c + '" opacity=".22"/><ellipse cx="' + x + '" cy="' + (y+10) + '" rx="4.5" ry="6.5" fill="' + c + '"/></g><rect x="' + (x-2.5) + '" y="' + y + '" width="5" height="5" rx="1" fill="#1d2340"/>'; k++; } }
+  g.setAttribute('viewBox', '0 0 ' + w + ' 46'); g.innerHTML = '<path d="' + d + '" fill="none" stroke="#1d2340" stroke-width="1.6"/>' + b; }
+garland(); addEventListener('resize', garland);
+</script></body></html>
