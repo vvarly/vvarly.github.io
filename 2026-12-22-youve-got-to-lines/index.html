@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What do you say? · you’ve got to</title><style>
+:root{--bg:#f3f1ec;--card:#fffdf8;--ink:#1b1d24;--soft:#5c5f6b;--line:#dedad0;--sel:#2f6fa8;--selbg:#e4eef8;--ok:#1f8a4c;--okbg:#e3f4ea;--bad:#c4372d;--badbg:#fbe6e3;--accent:#c7782a;--court:#262b45}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:6;background:var(--court);color:#fff}
+.bar{padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:4px}
+.nav button{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;font-size:13px;background:#4a5173;color:#eceefa;padding:0}
+.nav button.on{background:#fff;color:var(--ink);font-weight:700}
+.nav button.done{background:var(--accent);color:#fff}
+.nav button.done.on{box-shadow:0 0 0 2px #fff inset}
+.look{background:#fff;color:var(--ink);padding:6px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.look b{color:var(--sel)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px;margin:8px 0 4px}
+.goal{color:var(--soft);margin:0 0 8px}
+.tip{font-size:14px;color:var(--soft);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;scroll-margin-top:96px}
+.card h2{margin:0 0 4px;font-size:19px}
+.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.how{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.count{font-size:14px;color:var(--soft)}
+a{color:var(--sel)}
+.video{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.video .play{flex:none;width:54px;height:54px;border-radius:12px;background:#c4302b;color:#fff;display:grid;place-items:center;font-size:22px}
+.video small{display:block;color:var(--soft)}
+.q{margin:14px 0 4px;font-weight:600}
+textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
+input[type=text]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+textarea:focus,input:focus,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--sel);outline-offset:1px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;color:var(--ink)}
+.opt.picked{border-color:var(--sel);background:var(--selbg)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fit{border-top:1px dashed var(--line);padding:12px 0}
+.fit p{margin:0 0 8px}
+.note{display:block;font-size:14px;margin-top:5px}
+.note:empty{display:none}
+.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}.note.n{color:var(--soft)}
+.fb{font-size:14px;min-height:21px;margin-top:8px;color:var(--soft)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px;background:#e8eee9;border-radius:12px;padding:12px}
+.msg{max-width:92%;background:#fff;border-radius:12px;padding:8px 11px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.msg.me{align-self:flex-end;background:#dcebf8}
+.who{font-size:12px;font-weight:700;color:var(--soft)}
+.w{cursor:pointer;border-radius:4px}
+.w.flash{background:#ececec}
+.w.found{border-bottom:2px solid var(--ok)}
+.badge{display:inline-block;font-size:11px;font-weight:700;background:var(--ok);color:#fff;border-radius:999px;padding:0 6px;margin-left:2px;vertical-align:super}
+.nlist{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.nitem{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;min-height:44px;font-size:15px;color:var(--ink)}
+.nitem.sel{border-color:var(--sel);background:var(--selbg);box-shadow:0 0 0 2px var(--sel) inset}
+.nitem.got{border-color:var(--ok);background:var(--okbg);cursor:default}
+.nitem small{display:block;color:var(--soft);font-size:13px}
+.def{background:#f1f5f9;border-radius:10px;padding:10px 12px;margin:6px 0 12px}
+.stem{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.stem input{flex:1 1 200px}
+.item{font-size:14px;color:var(--soft);margin-bottom:4px}
+table.heard{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+table.heard td{vertical-align:top;padding:6px 6px;border-top:1px solid var(--line)}
+table.heard td.l{text-align:right;width:45%}
+.src{font-size:12px;color:var(--soft);font-style:italic}
+.tf3{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tf3 .opt{flex:1 1 150px;font-size:14px;text-align:center}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--sel);font-weight:600}
+.model{background:#f1f5f9;border-radius:10px;padding:10px;margin-top:8px}
+.big{font-size:22px;font-weight:700}
+ul.miss{margin:6px 0;padding-left:20px}
+pre{white-space:pre-wrap;background:#f1f5f9;border-radius:10px;padding:10px;font:inherit;font-size:14px}
+@media (max-width:480px){.nav button{width:27px;height:27px}.bar b{font-size:14px}h1{font-size:21px}table.heard{font-size:14px}table.heard td.l{width:42%}}
+
+.sit{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin:0 0 8px;color:var(--ink);font-size:15px;scroll-margin-top:70px}
+.sit.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel) inset}
+.sit .slot{display:block;margin-top:6px;font-weight:600;color:var(--sel)}
+.sit .slot.empty{font-weight:400;color:var(--soft)}
+.sit.ok{border-color:var(--ok);background:var(--okbg)}.sit.ok .slot{color:var(--ok)}
+.sit.bad{border-color:var(--bad);background:var(--badbg)}.sit.bad .slot{color:var(--bad)}
+.sit:disabled{cursor:default}
+.bank{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bank .opt{font-size:14px;padding:6px 10px}
+.bank .opt.used{opacity:.4}
+.say{margin:2px 0 6px;font-size:16px}
+.hintl{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:var(--sel);white-space:nowrap}
+select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;max-width:100%;min-height:44px}
+select:focus{outline:3px solid var(--sel);outline-offset:1px}
+textarea:read-only,input:read-only{background:#f6f5f1}
+</style></head>
+<body>
+<div class="top"><div class="bar"><b>What do you say?</b><div class="nav" id="nav"></div></div></div>
+<main>
+<h1>What do you say?</h1>
+<p class="goal">This homework is about our lesson on 22 December. By the end you can use all 6 lines accurately: in the right situation, with the right words, and without help. About 15 minutes.</p>
+<p class="tip">You can open the tasks in any order with the numbers at the top. The tasks get harder step by step, so Task 1 is a good place to start.</p>
+
+<section class="card task" id="t1">
+  <div class="lab">Task 1 · Match</div>
+  <h2>Six situations, six lines</h2>
+  <p class="how">What do you say in each situation? The blue frame shows where you are. Tap a line at the bottom to put it there. To change an answer, tap the situation and choose another line.</p>
+  <div id="sits"></div>
+  <div class="bank" id="bank"></div>
+  <div class="row"><button class="btn" id="chk1" disabled>Check</button><span class="count" id="c1">0/6</span></div>
+  <div id="hear" class="hidden"><p class="how" style="margin-top:12px">🔊 Hear the lines in real life:</p><p id="hearl"></p></div>
+</section>
+
+<section class="card task hidden" id="t2">
+  <div class="lab">Task 2 · First letters</div>
+  <h2>Finish the answer</h2>
+  <p class="how">Read what the first person says. Then write the missing words in the answer. The first letters help you.</p>
+  <div id="g2"></div>
+  <div class="row"><button class="btn" id="chk2">Check</button><span class="count" id="c2"></span></div>
+</section>
+
+<section class="card task hidden" id="t3">
+  <div class="lab">Task 3 · No letters</div>
+  <h2>Now without help</h2>
+  <p class="how">Read the situation and write the whole line. Each line from Task 1 fits one situation.</p>
+  <div id="g3"></div>
+  <div class="row"><button class="btn" id="chk3">Check</button><span class="count" id="c3"></span></div>
+</section>
+
+<section class="card task hidden" id="t4">
+  <div class="lab">Task 4 · Guess my line</div>
+  <h2>Your own situations</h2>
+  <p class="how">Think of two situations for two different lines. Say what is happening, but don't write the line. In our next lesson, your teacher will guess what you say.</p>
+  <div class="model"><b>Example.</b> My taxi came at eight. It's five past eight, and my aunt is still telling me about her cat.<details><summary>What's the line?</summary>I've got to go!</details></div>
+  <div id="g4"></div>
+  <div class="row"><button class="btn" id="chk4">Save my situations</button></div>
+  <p class="fb" id="fb4"></p>
+</section>
+
+<section class="card task hidden" id="t5">
+  <div class="lab">Task 5 · Your story</div>
+  <h2>It really happened</h2>
+  <p class="how">Remember a real moment when you said one of the six lines, or wanted to say it. Tell the whole story: where you were, what happened, what you said, and what happened next. Five to eight sentences is enough. In our next lesson you'll tell it out loud.</p>
+  <details><summary>Need a start?</summary><div class="model">Last month, I was …<br>Suddenly, …<br>So I said, "…"</div></details>
+  <textarea id="story" style="min-height:180px;margin-top:10px" aria-label="Your story"></textarea>
+  <div class="row"><button class="btn" id="send5">Send my story</button></div>
+  <p class="fb" id="fb5"></p>
+  <details id="m5" class="hidden"><summary>See a model answer</summary><div class="model">Last spring, my brother called me at work. He said, "I sold my car and bought a horse." I said, "You've got to be kidding me!" But he wasn't. He sent me a photo: a big brown horse called Kevin. In the summer I visited them, and he put me on Kevin. I was scared for the first ten minutes. Then I didn't want to get off.</div></details>
+</section>
+
+<section class="card task hidden" id="t6">
+  <div class="lab">Finish</div>
+  <h2 id="fh">Well done!</h2>
+  <p class="big" id="score"></p>
+  <p id="left" class="how"></p>
+  <div id="missBox"></div>
+  <p>Your answers go to your teacher after each task. If you want, copy the message below and send it in Telegram as well.</p>
+  <p><label for="name">Your name</label><br><input type="text" id="name" value="Vasily Belov" style="max-width:320px"></p>
+  <pre id="msg"></pre>
+  <div class="row"><button class="btn" id="copy">Copy</button><span class="count" id="copied"></span></div>
+</section>
+</main>
+<script>
+const SHEET_URL='https://script.google.com/macros/s/AKfycbw1cu4_jTSGQ3khzgKL8nWldzg_R_8gDDen9aMzwuUXr7wud_rEkshohg9N9Ee_s6-VOQ/exec';
+const HOMEWORK='2026-12-22-youve-got-to-lines',LESSON_DATE='2026-12-22';
+const attempt=Math.random().toString(36).slice(2,10);
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yg=q=>'https://youglish.com/pronounce/'+encodeURIComponent(q)+'/english';
+let sendQueue=Promise.resolve();
+const score={},missed=[],answers={},done={};
+function totals(){let r=0,t=0;for(const k in score){r+=score[k][0];t+=score[k][1]}return [r,t]}
+function send(task,text){
+  answers[task]=text;
+  const [r,t]=totals();
+  const body=JSON.stringify({attempt,student:$('name').value||'Vasily Belov',homework:HOMEWORK,lessonDate:LESSON_DATE,task,text,total:`${r} of ${t}`,missed:[...new Set(missed)].join('; ')});
+  const post=()=>fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+  sendQueue=sendQueue.then(()=>post().catch(()=>new Promise(r=>setTimeout(r,1500)).then(post)).catch(e=>console.error(e)));
+}
+/* navigation: any task can be opened */
+let cur=1;
+['1','2','3','4','5','✓'].forEach((l,i)=>{const b=document.createElement('button');b.textContent=l;b.title=i<5?`Task ${i+1}`:'Finish';b.setAttribute('aria-label',b.title);b.onclick=()=>show(i+1);$('nav').append(b)});
+function paint(){[...$('nav').children].forEach((b,i)=>{b.className=(done[i+1]?'done ':'')+(i+1===cur?'on':'')})}
+function markDone(n){done[n]=1;paint()}
+function show(n){cur=n;document.querySelectorAll('.task').forEach(s=>s.classList.add('hidden'));$('t'+n).classList.remove('hidden');paint();if(n===6)finish();window.scrollTo({top:0})}
+function nextBtn(after,n){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.className='btn ghost';b.textContent=n<6?`Go to Task ${n}`:'Finish';b.onclick=()=>show(n);r.append(b);after.append(r)}
+
+/* the six lines */
+const L={
+ go:["I've got to go.","I've got to go",'You have to end the conversation and leave.'],
+ try:["You've got to try this!","You've got to try this",'You love it, and you want the other person to love it too.'],
+ kid:["You've got to be kidding me!","You've got to be kidding me","You can't believe what you hear or see."],
+ adm:["I've got to admit, it's fun.","I've got to admit","You say something honest, even if it isn't easy to say."],
+ start:["You've got to start somewhere.","You've got to start somewhere","The first step is small and not perfect, and that's normal."],
+ help:["You've got to help me!","You've got to help me",'You have a big problem and you need this person now.'],
+};
+/* ---------- Task 1 ---------- */
+const SIT=[
+ ['Two coffees in Venice. The bill is €43.','kid'],
+ ["You're on the phone. Your taxi is outside.",'go'],
+ ['Your friend is sad: her first YouTube video has 12 views.','start'],
+ ["You're in Naples. You bite into your pizza. Your friend is still reading the menu.",'try'],
+ ["Your flight is in three hours. You can't find your passport. You call your brother.",'help'],
+ ['You always laughed at padel. Today you played it.','adm'],
+];
+const pick=SIT.map(()=>null);let sel=0,locked1=false;
+SIT.forEach(([s],i)=>{const b=document.createElement('button');b.className='sit';b.innerHTML=`${i+1}. ${esc(s)}<span class="slot empty">…</span><span class="note"></span>`;b.onclick=()=>{if(!locked1){sel=i;draw1()}};$('sits').append(b)});
+Object.keys(L).forEach(k=>{const b=document.createElement('button');b.className='opt';b.dataset.k=k;b.textContent=L[k][0];b.onclick=()=>{
+  if(locked1||sel<0)return;const was=pick.indexOf(k);if(was>=0)pick[was]=null;pick[sel]=k;
+  let n=-1;for(let j=1;j<=6;j++){const x=(sel+j)%6;if(!pick[x]){n=x;break}}sel=n;draw1();(n<0?$("chk1"):$("sits").children[n]).scrollIntoView({block:"center"});
+};$('bank').append(b)});
+function draw1(){
+  [...$('sits').children].forEach((b,i)=>{b.classList.toggle('sel',i===sel);const s=b.querySelector('.slot');s.textContent=pick[i]?L[pick[i]][0]:'…';s.classList.toggle('empty',!pick[i])});
+  [...$('bank').children].forEach(b=>b.classList.toggle('used',pick.includes(b.dataset.k)));
+  const n=pick.filter(Boolean).length;$('c1').textContent=`${n}/6`;$('chk1').disabled=n<6;
+}
+draw1();
+$('chk1').onclick=()=>{
+  locked1=true;let r=0;const out=[];
+  [...$('sits').children].forEach((b,i)=>{const a=SIT[i][1],ok=pick[i]===a,n=b.querySelector('.note');b.classList.remove('sel');b.classList.add(ok?'ok':'bad');b.disabled=true;
+    if(ok)r++;else missed.push(L[a][1]);
+    n.className='note '+(ok?'ok':'bad');n.textContent=ok?L[a][2]:`The line here is "${L[a][0]}" ${L[a][2]}`;
+    out.push(`${i+1}. ${L[pick[i]][0]}${ok?'':` (→ ${L[a][0]})`}`)});
+  $('bank').classList.add('hidden');$('chk1').disabled=true;$('c1').textContent=`${r} of 6 right`;
+  $('hearl').innerHTML=Object.values(L).map(x=>`<a href="${yg(x[1])}" target="_blank" rel="noopener">${esc(x[1])}</a>`).join('<br>');$('hear').classList.remove('hidden');
+  score[1]=[r,6];send(1,`Match: ${r}/6\n`+out.join('\n'));markDone(1);nextBtn($('t1'),2);
+};
+/* ---------- answer checking for Tasks 2 and 3 ---------- */
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim()
+  .replace(/\b(i|you)'?ve\b/g,'$1 have').replace(/\bgotta\b/g,'got to').replace(/^(i|you) got to/,'$1 have got to');
+const TAIL={go:/^go( now)?$/,try:/^try (this|it|some|these)$/,kid:/^be (kidding|joking)( me)?$/,adm:/^(admit|say)( it)?$/,start:/^start somewhere$/,help:/^help me( out)?$/};
+function right(v,k){const m=norm(v).match(/^(?:(i|you) have )?got to (.+)$/);if(!m)return false;const p=/^(go|adm)$/.test(k)?'i':'you';return (!m[1]||m[1]===p)&&TAIL[k].test(m[2])}
+
+/* ---------- Task 2 ---------- */
+const G2=[
+ ['The match is cancelled.','We drove five hours!',"You've",'g__ t_ b_ k______ m_','!','kid'],
+ ['My first pancake looks like a map of Africa.','Relax.',"You've",'g__ t_ s____ s________','.','start'],
+ ['Do you have a minute?','Sorry,',"I've",'g__ t_ g_',". I'm at the dentist's at four.",'go'],
+ ['What are you eating?','Tiramisu. Oh wow.',"You've",'g__ t_ t__ t___','!','try'],
+ ["What's wrong?",'The guests are coming in an hour and the oven is dead.',"You've",'g__ t_ h___ m_','!','help'],
+ ['How was Dune?',"I didn't want to go. But","I've",'g__ t_ a____',', it was great.','adm'],
+];
+G2.forEach(([q,a,p,h,z],i)=>{const w=document.createElement('div');w.className='fit';
+ w.innerHTML=`<div class="chat"><div class="msg">${i+1}. ${esc(q)}</div><div class="msg me">${esc(a)} ${esc(p)} <span class="hintl">${h}</span>${esc(z)}</div></div><div class="stem" style="margin-top:8px"><span>${esc(p)}</span><input type="text" id="a2_${i}" aria-label="Answer ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false"></div><span class="note" id="n2_${i}"></span>`;$('g2').append(w)});
+$('chk2').onclick=()=>check(2,G2.map((g,i)=>[g[5],g[2]]));
+
+/* ---------- Task 3 ---------- */
+const G3=[
+ ['Your friend had her first guitar lesson today. She\'s a bit sad: she can only play "Happy Birthday", and very slowly.','Hey,',". Next month you'll play \"Wonderwall\"!",'start'],
+ ["You're talking to your mum. Your battery is at 1%.",'Mum,',". I'll call you later.",'go'],
+ ['It\'s 2019. You read in the news: someone taped a banana to a wall and sold it as art for $120,000.','','! A banana?','kid'],
+ ['You always said cold-water swimming was for crazy people. Today you tried it.','OK,',', I feel amazing.','adm'],
+ ["You made hummus and it's perfect. Your flatmate walks in.",'Come here,','! I made it myself.','try'],
+ ['Your presentation starts in five minutes. Your laptop is dead. You see Igor from IT.','Igor,','!','help'],
+];
+G3.forEach(([s,a,z],i)=>{const w=document.createElement('div');w.className='fit';
+ w.innerHTML=`<p>${i+1}. ${esc(s)}</p><p class="say"><b>You:</b> “${a?esc(a)+' ':''}________${esc(z)}”</p><input type="text" id="a3_${i}" aria-label="Answer ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="note" id="n3_${i}"></span>`;$('g3').append(w)});
+$('chk3').onclick=()=>check(3,G3.map(g=>[g[3],'']));
+
+function check(t,items){
+  const b=$('chk'+t);
+  if(items.some((_,i)=>!$(`a${t}_${i}`).value.trim())&&!b.dataset.warned){b.dataset.warned=1;$('c'+t).textContent='Some lines are empty. Tap Check again to see the answers.';return}
+  let r=0;const out=[];
+  items.forEach(([k,p],i)=>{const el=$(`a${t}_${i}`),v=el.value.trim(),n=$(`n${t}_${i}`);el.readOnly=true;
+    const ok=right(v,k);if(ok)r++;else missed.push(L[k][1]);
+    const got=/got to|gotta/i.test(v);
+    if(ok){n.className='note ok';n.textContent='Right. '+L[k][2]}
+    else if(t===3&&v&&!got){n.className='note n';n.textContent=`The line from our lesson is "${L[k][1]}". ${L[k][2]}`}
+    else{n.className='note bad';n.textContent=`Not quite. The line is "${L[k][1]}". ${L[k][2]}`}
+    out.push(`${i+1}. ${p&&!/^(i|you)\b/i.test(v)?p+" ":""}${v||'—'}${ok?'':` (→ ${L[k][1]})`}`)});
+  b.disabled=true;$('c'+t).textContent=`${r} of ${items.length} right`;
+  score[t]=[r,items.length];send(t,`${t===2?'First letters':'No letters'}: ${r}/${items.length}\n`+out.join('\n'));markDone(t);nextBtn($('t'+t),t+1);
+}
+/* ---------- Task 4 ---------- */
+[0,1].forEach(i=>{const w=document.createElement('div');w.className='fit';
+ w.innerHTML=`<p class="q" style="margin-top:0"><label for="s4_${i}">Situation ${i+1}</label></p><textarea id="s4_${i}" placeholder="What is happening?"></textarea><p style="margin:6px 0 0"><label for="l4_${i}">The secret line:</label> <select id="l4_${i}"><option value="">Choose a line</option>${Object.values(L).map(x=>`<option>${esc(x[1])}</option>`).join('')}</select></p><span class="note n" id="n4_${i}"></span>`;$('g4').append(w)});
+$('chk4').onclick=()=>{
+  const s=[0,1].map(i=>$('s4_'+i).value.trim()),l=[0,1].map(i=>$('l4_'+i).value);let stop=false;
+  [0,1].forEach(i=>{let m='';if(!s[i])m='Write the situation first.';else if(!l[i])m='Choose the secret line.';else if(/\b(got to|gotta)\b/i.test(s[i]))m='The line is in your text. Take it out, so your teacher can guess it.';else if(i===1&&l[0]===l[1])m='Choose a different line for this one.';$('n4_'+i).textContent=m;if(m)stop=true});
+  if(stop)return;
+  [0,1].forEach(i=>{$('s4_'+i).readOnly=true;$('l4_'+i).disabled=true});$('chk4').disabled=true;$('fb4').textContent='Saved. Your teacher will try to guess your lines in the next lesson.';
+  send(4,s.map((x,i)=>`${i+1}. ${x}\n   [secret line: ${l[i]}]`).join('\n'));markDone(4);nextBtn($('t4'),5);
+};
+/* ---------- Task 5 ---------- */
+$('send5').onclick=()=>{const t=$('story').value.trim();if(!t){$('story').focus();return}
+  $('send5').disabled=true;$('story').readOnly=true;$('fb5').textContent="Sent. You'll tell this story out loud in our next lesson.";$('m5').classList.remove('hidden');
+  send(5,t);markDone(5);nextBtn($('t5'),6)};
+/* ---------- Finish ---------- */
+function compose(){const [r,t]=totals();return `Hi! I've done the homework "What do you say?".\nScore: ${r} of ${t} right first time.\n\nTask 4 (my situations):\n${answers[4]||'—'}\n\nTask 5 (my story):\n${answers[5]||'—'}\n\n${$('name').value||'Vasily Belov'}`}
+let finSent=false;
+function finish(){
+  const [r,t]=totals();$('score').textContent=t?`${r} of ${t} right first time`:'No tasks checked yet';
+  const left=[1,2,3,4,5].filter(n=>!done[n]);
+  $('fh').textContent=left.length?'Almost there':'Well done!';
+  $('left').textContent=left.length?`Still to do: Task ${left.join(', Task ')}. You can open them with the numbers at the top.`:'';
+  const m=[...new Set(missed)];
+  $('missBox').innerHTML=m.length?`<p><b>Worth another look:</b></p><ul class="miss">${m.map(x=>`<li>${esc(x)} · <a href="${yg(x)}" target="_blank" rel="noopener">🔊 Hear it</a></li>`).join('')}</ul>`:'';
+  $('msg').textContent=compose();
+  if(!left.length&&!finSent){finSent=true;send(6,`Finished: ${r} of ${t}`)}
+}
+$('name').oninput=()=>{$('msg').textContent=compose()};
+$('copy').onclick=()=>{const t=compose();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='Copied!').catch(()=>{const r=document.createRange();r.selectNode($('msg'));getSelection().removeAllRanges();getSelection().addRange(r);$('copied').textContent='Selected: press Copy'})};
+show(1);
+</script></body>
+</html>
