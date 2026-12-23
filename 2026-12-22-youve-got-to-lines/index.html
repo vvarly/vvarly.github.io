@@ -87,7 +87,11 @@ pre{white-space:pre-wrap;background:#f1f5f9;border-radius:10px;padding:10px;font
 .sit.ok{border-color:var(--ok);background:var(--okbg)}.sit.ok .slot{color:var(--ok)}
 .sit.bad{border-color:var(--bad);background:var(--badbg)}.sit.bad .slot{color:var(--bad)}
 .sit:disabled{cursor:default}
-.bank{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+.two.one{display:block}
+.sit{scroll-margin-bottom:16px}
+.bank{position:sticky;top:60px;display:flex;flex-direction:column;gap:8px}
+@media (max-width:480px){.two{gap:8px}.sit{font-size:14px;padding:8px 9px}}
 .bank .opt{font-size:14px;padding:6px 10px}
 .bank .opt.used{opacity:.4}
 .say{margin:2px 0 6px;font-size:16px}
@@ -106,9 +110,8 @@ textarea:read-only,input:read-only{background:#f6f5f1}
 <section class="card task" id="t1">
   <div class="lab">Task 1 · Match</div>
   <h2>Six situations, six lines</h2>
-  <p class="how">What do you say in each situation? The blue frame shows where you are. Tap a line at the bottom to put it there. To change an answer, tap the situation and choose another line.</p>
-  <div id="sits"></div>
-  <div class="bank" id="bank"></div>
+  <p class="how">What do you say in each situation? The blue frame shows where you are. Tap a line on the right to put it there. To change an answer, tap the situation and choose another line.</p>
+  <div class="two" id="two"><div id="sits"></div><div class="bank" id="bank"></div></div>
   <div class="row"><button class="btn" id="chk1" disabled>Check</button><span class="count" id="c1">0/6</span></div>
   <div id="hear" class="hidden"><p class="how" style="margin-top:12px">🔊 Hear the lines in real life:</p><p id="hearl"></p></div>
 </section>
@@ -209,7 +212,7 @@ const pick=SIT.map(()=>null);let sel=0,locked1=false;
 SIT.forEach(([s],i)=>{const b=document.createElement('button');b.className='sit';b.innerHTML=`${i+1}. ${esc(s)}<span class="slot empty">…</span><span class="note"></span>`;b.onclick=()=>{if(!locked1){sel=i;draw1()}};$('sits').append(b)});
 Object.keys(L).forEach(k=>{const b=document.createElement('button');b.className='opt';b.dataset.k=k;b.textContent=L[k][0];b.onclick=()=>{
   if(locked1||sel<0)return;const was=pick.indexOf(k);if(was>=0)pick[was]=null;pick[sel]=k;
-  let n=-1;for(let j=1;j<=6;j++){const x=(sel+j)%6;if(!pick[x]){n=x;break}}sel=n;draw1();(n<0?$("chk1"):$("sits").children[n]).scrollIntoView({block:"center"});
+  let n=-1;for(let j=1;j<=6;j++){const x=(sel+j)%6;if(!pick[x]){n=x;break}}sel=n;draw1();(n<0?$("chk1"):$("sits").children[n]).scrollIntoView({block:"nearest"});
 };$('bank').append(b)});
 function draw1(){
   [...$('sits').children].forEach((b,i)=>{b.classList.toggle('sel',i===sel);const s=b.querySelector('.slot');s.textContent=pick[i]?L[pick[i]][0]:'…';s.classList.toggle('empty',!pick[i])});
@@ -223,7 +226,7 @@ $('chk1').onclick=()=>{
     if(ok)r++;else missed.push(L[a][1]);
     n.className='note '+(ok?'ok':'bad');n.textContent=ok?L[a][2]:`The line here is "${L[a][0]}" ${L[a][2]}`;
     out.push(`${i+1}. ${L[pick[i]][0]}${ok?'':` (→ ${L[a][0]})`}`)});
-  $('bank').classList.add('hidden');$('chk1').disabled=true;$('c1').textContent=`${r} of 6 right`;
+  $('bank').classList.add('hidden');$('two').classList.add('one');$('chk1').disabled=true;$('c1').textContent=`${r} of 6 right`;
   $('hearl').innerHTML=Object.values(L).map(x=>`<a href="${yg(x[1])}" target="_blank" rel="noopener">${esc(x[1])}</a>`).join('<br>');$('hear').classList.remove('hidden');
   score[1]=[r,6];send(1,`Match: ${r}/6\n`+out.join('\n'));markDone(1);nextBtn($('t1'),2);
 };
